@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Культурная карта России</title>
+<meta name="claude:search" content="Интерактивный путеводитель по культурам России: карта с шестью регионами – Русский Север, Татарстан, Башкортостан, Дагестан, Бурятия и Якутия. У каждого региона своя страница с иллюстрированной сценой и активными точками, календарём праздников, иллюстрированными карточками блюд, ремёсел и достопримечательностей со ссылками на фото, словариком и фактами. Похоже на атлас или музейный онлайн-путеводитель.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ruslan+Display&family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тёплый музейный путеводитель, у каждого региона свой характер
+   IDEA: набивной платок – карта вышита на индиго, а каждый регион раскрашен в свои цвета
+   PICTURE: карта на главной; на странице региона – иллюстрированная сцена с активными точками
+   COLOUR and TYPE: индиго и киноварь на главной, своя тройка цветов у региона; Ruslan Display + Golos Text
+   LAYOUT: липкая панель, крупная сцена, затем разделы-полосы: праздники, стол, ремёсла, маршрут, слова, цифры */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f0,#10121a);--ink:light-dark(#171a2b,#eceef6);--mute:light-dark(#555b74,#a7adc6);--card:light-dark(#ffffff,#1a1d29);--line:light-dark(#e1e2ea,#2b2f40);--ind:#1b2a6b;--lin:#eef0f8;--red:#e0452b;--a:#1b2a6b;--b:#eef0f8;--c:#e0452b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance;font-weight:400}
+.disp{font-family:"Ruslan Display","Golos Text",serif}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.h2{font-size:clamp(28px,3.8vw,42px);margin-bottom:8px}.kick{color:var(--mute);max-width:64ch;margin:0 0 24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:20;background:var(--a);color:#fff;display:flex;align-items:center;gap:12px;padding:8px max(5vw,16px);box-shadow:0 2px 12px #0003}
+.bar .home{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;background:none;border:0;color:#fff;font-weight:700;padding:0}
+.bar .home svg{width:22px;height:22px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid #ffffff40;background:transparent;color:#fff;font-size:15px}
+.tabs button[aria-current=true]{background:#fff;color:var(--a);border-color:#fff;font-weight:600}
+@media(max-width:600px){.bar .home span{display:none}}
+</style>
+<nav class="bar" aria-label="Разделы">
+  <button class="home" id="toHome" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Культурная карта</span></button>
+  <div class="tabs" id="tabs"></div>
+</nav>
+
+<!-- ГЛАВНАЯ -->
+<style>
+.top{background:var(--ind);color:var(--lin)}
+.top h1{font-size:clamp(34px,5.4vw,56px)}
+.top p{margin:12px 0 0;max-width:62ch;color:#c9cff0;font-size:17px}
+.mapbox{position:relative;margin-top:clamp(12px,3vw,28px);aspect-ratio:1000/520}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mk{cursor:pointer}
+.mk circle.o{fill:none;stroke:#f6c4b9;stroke-width:1.5;animation:pul 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.mk circle.c{fill:var(--red);stroke:var(--lin);stroke-width:2;transition:fill .2s}
+.mk:hover circle.c,.mk:focus-visible circle.c{fill:#ffd54a}
+.mk text{fill:var(--lin);font:600 13px "Golos Text",sans-serif;paint-order:stroke;stroke:var(--ind);stroke-width:4px;pointer-events:none}
+.mk:focus{outline:none}
+@keyframes pul{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.7);opacity:0}}
+.tip{position:absolute;pointer-events:none;background:#fff;color:#171a2b;border-radius:10px;padding:10px 12px;font-size:14px;max-width:240px;box-shadow:0 8px 24px #0004;opacity:0;transition:opacity .15s;transform:translate(-50%,calc(-100% - 18px))}
+.tip b{display:block;font-size:15px}
+.orn{height:14px;background:var(--ind) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cpath d='M14 1 L21 7 L14 13 L7 7Z' fill='none' stroke='%23e0452b' stroke-width='2'/%3E%3Cpath d='M0 7h4M24 7h4' stroke='%23e0452b' stroke-width='2'/%3E%3C/svg%3E") repeat-x center}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:18px}
+.rc{display:grid;grid-template-rows:120px auto;text-align:left;padding:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);transition:transform .2s,box-shadow .2s}
+.rc:hover{transform:translateY(-3px);box-shadow:0 10px 28px #0002}
+.rc .sw{position:relative}
+.rc .sw svg{position:absolute;inset:0;width:100%;height:100%}
+.rc .sw span{position:absolute;left:18px;bottom:12px;color:#fff;font-size:28px;text-shadow:0 2px 10px #0006}
+.rc .tx{padding:14px 18px 18px}
+.rc .tx p{margin:0 0 10px}
+.rc .go{font-weight:600}
+.same{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.same h3{font-size:21px;margin-bottom:8px}.same p{margin:0}
+@media(max-width:800px){.same{grid-template-columns:1fr}}
+</style>
+<div id="vHome">
+<header class="top band">
+  <div class="wrap">
+    <h1 class="disp">Культурная карта России</h1>
+    <p>Шесть регионов – шесть разных миров. Нажмите на точку, чтобы отправиться в путешествие: праздники и обычаи, кухня, мастера, маршруты и живые слова каждого края.</p>
+    <div class="mapbox" id="mapbox"><svg id="map" role="img" aria-label="Схематичная карта России с отмеченными регионами"></svg><div class="tip" id="tip"></div></div>
+  </div>
+</header>
+<div class="orn" aria-hidden="true"></div>
+<section class="band"><div class="wrap">
+  <h2 class="disp h2">Куда отправимся?</h2>
+  <p class="kick">У каждого региона – своя страница-путеводитель со своими цветами и орнаментом.</p>
+  <div class="rgrid" id="rgrid"></div>
+</div></section>
+<section class="band" style="background:var(--card);border-top:1px solid var(--line)"><div class="wrap">
+  <h2 class="disp h2">Что нас объединяет</h2>
+  <p class="kick">Культуры очень разные, но у многих общие корни: земледельческий и скотоводческий календарь, почитание солнца и уважение к гостю.</p>
+  <div class="same">
+    <div><h3>Круговой танец</h3><p>Русский хоровод, якутский осуохай и бурятский ёхор: люди встают в круг, держатся за руки и движутся по солнцу. Круг – знак единства и солнечного года.</p></div>
+    <div><h3>Праздник лета</h3><p>Татарский и башкирский Сабантуй, якутский Ысыах, бурятский Сурхарбан: после весенних работ люди собираются вместе, состязаются в борьбе и скачках, благодарят природу.</p></div>
+    <div><h3>Гость в доме</h3><p>Дагестанский кунак, бурятский чай с молоком, северные шаньги: почти везде гостя сначала кормят, а уже потом расспрашивают о делах.</p></div>
+  </div>
+</div></section>
+</div>
+
+<!-- СТРАНИЦА РЕГИОНА -->
+<style>
+.hero{background:var(--a);color:#fff;padding-bottom:0}
+.crumb{color:#ffffffb0;font-size:14px;margin-bottom:10px}
+.hero h1{font-size:clamp(38px,6vw,64px)}
+.hero .sub{color:#ffffffc8;margin-top:8px;font-size:17px}
+.scene{position:relative;margin-top:24px;aspect-ratio:1000/420;border-radius:18px 18px 0 0;overflow:hidden;background:#0002}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hs{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:0;background:transparent;padding:0}
+.hs::before{content:"";position:absolute;inset:12px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 2px 8px #0005}
+.hs::after{content:"";position:absolute;inset:8px;border-radius:50%;border:2px solid #fff;animation:ping 2s ease-out infinite}
+@keyframes ping{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.bub{position:absolute;z-index:3;width:min(280px,80%);background:#fff;color:#171a2b;border-radius:12px;padding:12px 14px;font-size:14px;box-shadow:0 10px 30px #0005;display:none}
+.bub b{display:block;font-size:16px;margin-bottom:2px}
+.hint{position:absolute;right:12px;bottom:10px;background:#000a;color:#fff;font-size:13px;padding:4px 10px;border-radius:12px}
+.pass{background:var(--card);color:var(--ink);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 220px;border-radius:0 0 18px 18px;border:1px solid var(--line);border-top:0}
+.pass>div{padding:16px 18px;border-left:1px solid var(--line)}
+.pass>div:first-child{border-left:0}
+.pass b{display:block;font-size:13px;color:var(--mute);font-weight:500;margin-bottom:2px}
+.loc{position:relative;min-height:110px}.loc svg{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)}
+.leadw{padding-top:28px}
+.lead{font-size:clamp(17px,1.6vw,20px);max-width:66ch;margin:0}
+@media(max-width:860px){.pass{grid-template-columns:1fr}.pass>div{border-left:0;border-top:1px solid var(--line)}.pass>div:first-child{border-top:0}.loc{min-height:140px}}
+@media(max-width:600px){.hint{display:none}}
+</style>
+<style>
+.yr{position:relative;overflow-x:auto;padding-bottom:6px}
+.yri{min-width:960px;position:relative;padding:52px 0 54px}
+.mo{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));border-radius:12px;overflow:hidden}
+.mo div{padding:10px 0;text-align:center;font-size:13px;font-weight:600;color:#1b2033}
+.hm{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;min-width:44px}
+.hm i{display:block;width:22px;height:22px;border-radius:50%;background:var(--card);border:3px solid var(--a);transition:background .2s,transform .2s}
+.hm span{font-size:13px;font-weight:600;white-space:nowrap;background:var(--bg);padding:1px 6px;border-radius:8px}
+.hm::after{content:"";width:2px;height:20px;background:var(--a);opacity:.5}
+.hm[aria-pressed=true] i{background:var(--c);border-color:var(--c);transform:scale(1.2)}
+.hm.lo{top:auto;bottom:0;flex-direction:column-reverse}
+.hdet{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start;margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.hdet .big{font-size:30px;line-height:1.1;color:var(--c);min-width:4.5em}
+@media(max-width:600px){.hdet{grid-template-columns:1fr;gap:8px}.hdet .big{min-width:0}}
+.hdet h3{font-size:24px}.hdet .when{color:var(--mute);margin:4px 0 8px}
+.hdet p{margin:0;max-width:70ch}
+.flt{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;color:var(--mute);font-size:14px}
+.flt button{min-height:40px;border:1px dashed var(--a);background:transparent;border-radius:20px;padding:6px 14px;color:var(--ink)}
+.flt button[aria-pressed=true]{background:var(--c);border:1px solid var(--c);color:#fff}
+</style>
+<style>
+.tint{background:color-mix(in srgb,var(--b) 70%,var(--bg))}
+:root[data-theme=dark] .tint{background:color-mix(in srgb,var(--a) 22%,var(--bg))}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tint{background:color-mix(in srgb,var(--a) 22%,var(--bg))}}
+.dishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px}
+.dish{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.dish .im{position:relative;aspect-ratio:16/10;background:var(--b)}
+.im svg{position:absolute;inset:0;width:100%;height:100%}
+.dish .tx{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.dish h3{font-size:22px}.dish p{margin:0;flex:1}
+.ph{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:18px;border:1.5px solid var(--a);color:var(--a);text-decoration:none;font-size:14px;font-weight:600}
+.ph:hover{background:var(--a);color:#fff}
+:root[data-theme=dark] .ph{color:var(--ink);border-color:var(--c)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ph{color:var(--ink);border-color:var(--c)}}
+.fl{perspective:900px;background:none;border:0;padding:0;text-align:left;min-height:230px}
+.fl .in{position:relative;width:100%;height:100%;min-height:230px;transition:transform .55s;transform-style:preserve-3d}
+.fl[aria-pressed=true] .in{transform:rotateY(180deg)}
+.fl .f,.fl .k{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;padding:18px;display:flex;flex-direction:column}
+.fl .f{background:var(--card);border:1px solid var(--line);align-items:center;justify-content:center;text-align:center;gap:10px}
+.fl .f svg{width:84px;height:84px;color:var(--a)}
+.fl .f b{font-size:21px;font-weight:600}
+.fl .f small{color:var(--mute)}
+.fl .k{background:var(--a);color:#fff;transform:rotateY(180deg);justify-content:center}
+.fl .k b{font-size:19px;margin-bottom:6px}
+@media(max-width:600px){.words{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fl,.fl .in{min-height:190px}.fl .f,.fl .k{padding:12px;font-size:14px}.fl .f svg{width:54px;height:54px}.fl .f b{font-size:17px}.fl .f small{display:none}.fl .k b{font-size:16px}}
+</style>
+<style>
+.crafts{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px}
+.clist{display:flex;flex-direction:column;gap:8px}
+.clist button{text-align:left;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 16px;font-weight:600;display:flex;align-items:center;gap:10px}
+.clist button i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--b);border:2px solid var(--a);display:grid;place-items:center;font-style:normal;font-size:13px;color:var(--a)}
+.clist button[aria-selected=true]{background:var(--a);color:#fff;border-color:var(--a)}
+.clist button[aria-selected=true] i{background:var(--c);border-color:#fff;color:#fff}
+.cdet{border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.cdet .pt{min-height:260px}
+@media(max-width:900px){.cdet{grid-template-columns:1fr}.cdet .pt{min-height:0;aspect-ratio:16/10}}
+.cdet .pt{position:relative}.cdet .pt svg{position:absolute;inset:0;width:100%;height:100%}
+.cdet .pt span{position:absolute;left:20px;bottom:14px;background:var(--card);color:var(--ink);padding:4px 12px;border-radius:10px;font-size:13px}
+.cdet .ct{padding:22px 24px 24px;display:flex;flex-direction:column;gap:10px}.cdet h3{font-size:28px;margin-bottom:8px}.cdet p{margin:0;max-width:62ch}
+@media(max-width:760px){.crafts{grid-template-columns:1fr}.clist{flex-direction:row;overflow-x:auto}.clist button{flex:none}}
+</style>
+<style>
+.carh{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.arr{display:flex;gap:8px}
+.arr button{width:48px;height:48px;border-radius:50%;border:2px solid var(--a);background:var(--card);font-size:20px;color:var(--a)}
+.car{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:thin}
+.stop{flex:0 0 min(320px,82%);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.stop .top2{position:relative;aspect-ratio:16/10;background:var(--a)}
+.stop .top2 svg{position:absolute;inset:0;width:100%;height:100%}
+.stop .n{position:absolute;left:16px;top:12px;width:44px;height:44px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px}
+.stop .tag{position:absolute;right:12px;top:14px;background:#fff;color:#171a2b;font-size:12px;font-weight:700;padding:3px 9px;border-radius:10px}
+.stop .bd{padding:16px 18px 20px;display:flex;flex-direction:column;gap:8px}.stop h3{font-size:22px;margin-bottom:6px}.stop p{margin:0}
+.route{height:3px;background:repeating-linear-gradient(90deg,var(--c) 0 10px,transparent 10px 18px);margin:0 0 18px}
+</style>
+<style>
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px}
+.words .fl,.words .fl .in{min-height:150px}
+.words .fl .f{background:var(--b);border:2px solid var(--a);color:#171a2b}
+.words .fl .f b{font-family:"Ruslan Display","Golos Text",serif;font-weight:400;font-size:clamp(22px,2.6vw,28px);color:var(--a);overflow-wrap:anywhere}
+.words .fl .f small{color:#555b74}
+.wtools{display:flex;gap:10px;margin-bottom:16px}
+.wtools button{min-height:44px;padding:8px 16px;border-radius:22px;border:2px solid var(--a);background:var(--card)}
+</style>
+<style>
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.nums div{border-top:3px solid var(--c);padding-top:12px}
+.nums b{display:block;font-family:"Ruslan Display","Golos Text",serif;font-weight:400;font-size:clamp(32px,4.4vw,52px);line-height:1.05;color:#fff;white-space:nowrap}
+.nums span{color:#ffffffcc}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:32px}
+.facts p{margin:0;background:#ffffff14;border:1px solid #ffffff2a;border-radius:16px;padding:18px 20px;color:#fff}
+.dark{background:var(--a);color:#fff}.dark .kick{color:#ffffffc0}
+.next{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.next button{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:18px 20px;min-height:90px}
+.next button small{display:block;color:var(--mute)}.next button b{font-family:"Ruslan Display","Golos Text",serif;font-weight:400;font-size:26px}
+.next button:last-child{text-align:right}
+@media(max-width:600px){.nums{grid-template-columns:1fr}.next{grid-template-columns:1fr}.next button:last-child{text-align:left}}
+footer{color:var(--mute);font-size:14px}
+</style>
+<div id="vReg" hidden>
+  <header class="hero band"><div class="wrap" id="heroIn"></div></header>
+  <section class="band leadw"><div class="wrap" id="leadIn"></div></section>
+  <section class="band" id="sHol" style="padding-top:0"><div class="wrap">
+    <h2 class="disp h2">Календарь праздников</h2>
+    <p class="kick">Нажмите на отметку, чтобы узнать, как и когда празднуют.</p>
+    <div class="yr"><div class="yri" id="yri"></div></div>
+    <div id="flt"></div>
+    <div class="hdet" id="hdet"></div>
+  </div></section>
+  <section class="band tint"><div class="wrap">
+    <h2 class="disp h2">За столом</h2>
+    <p class="kick">Как выглядят и из чего готовят главные блюда края. Кнопка «Фото» откроет настоящие снимки.</p>
+    <div class="dishes" id="dishes"></div>
+  </div></section>
+  <section class="band"><div class="wrap">
+    <h2 class="disp h2">Мастера и ремёсла</h2>
+    <p class="kick">Выберите промысел, чтобы увидеть, как выглядят изделия мастеров.</p>
+    <div class="crafts"><div class="clist" id="clist" role="tablist"></div><div class="cdet" id="cdet" role="tabpanel"></div></div>
+  </div></section>
+  <section class="band tint"><div class="wrap">
+    <div class="carh"><div><h2 class="disp h2">Маршрут путешественника</h2><p class="kick">Четыре остановки, которые стоит увидеть.</p></div>
+    <div class="arr"><button type="button" id="pv" aria-label="Назад">←</button><button type="button" id="nx" aria-label="Вперёд">→</button></div></div>
+    <div class="route"></div>
+    <div class="car" id="car"></div>
+  </div></section>
+  <section class="band"><div class="wrap">
+    <h2 class="disp h2">Словарик</h2>
+    <p class="kick">Слова, которые помогут почувствовать язык и культуру края. Нажмите, чтобы увидеть значение.</p>
+    <div class="wtools"><button type="button" id="wAll">Показать все значения</button><button type="button" id="wMix">Перемешать</button></div>
+    <div class="words" id="words"></div>
+  </div></section>
+  <section class="band dark"><div class="wrap">
+    <h2 class="disp h2">В цифрах и фактах</h2>
+    <p class="kick">Коротко о самом удивительном.</p>
+    <div class="nums" id="nums"></div>
+    <div class="facts" id="facts"></div>
+  </div></section>
+  <section class="band"><div class="wrap"><div class="next" id="next"></div></div></section>
+</div>
+
+<footer class="band"><div class="wrap">Учебный проект «Интерактивная карта культур России». Карты схематичные и показывают примерное расположение регионов; иллюстрации нарисованы по мотивам и не копируют реальные объекты; настоящие снимки открываются по кнопке «Фото» (Викисклад).</div></footer>
+
+<script>
+/* Иллюстрации: viewBox 0 0 320 200 */
+window.ART=(function(){
+let gid=0;const u=()=>'g'+(++gid);
+const plate=(c='#ffffff')=>`<ellipse cx="160" cy="158" rx="132" ry="30" fill="#0000001a"/><ellipse cx="160" cy="150" rx="130" ry="32" fill="${c}" stroke="#00000022"/><ellipse cx="160" cy="146" rx="102" ry="22" fill="#00000008"/>`;
+const bowl=(rim,body,fill)=>`<ellipse cx="160" cy="176" rx="70" ry="10" fill="#0000001a"/><path d="M62 96Q66 170 160 174Q254 170 258 96Z" fill="${body}"/><ellipse cx="160" cy="96" rx="98" ry="24" fill="${rim}"/><ellipse cx="160" cy="98" rx="86" ry="18" fill="${fill}"/>`;
+const jar=(f,lid='#c8372d')=>`<ellipse cx="160" cy="182" rx="56" ry="8" fill="#0000001a"/><rect x="112" y="62" width="96" height="118" rx="22" fill="#ffffff66" stroke="#ffffffaa" stroke-width="3"/><rect x="118" y="86" width="84" height="88" rx="18" fill="${f}"/><rect x="108" y="40" width="104" height="26" rx="6" fill="${lid}"/><path d="M108 52h104" stroke="#0002" stroke-width="3"/><path d="M128 100q6-6 10 6" stroke="#fff8" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+const land=(s1,s2)=>{const i=u();return`<defs><linearGradient id="${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s1}"/><stop offset="1" stop-color="${s2}"/></linearGradient></defs><rect width="320" height="200" fill="url(#${i})"/>`};
+const onion=(x,y,s,f,dr='#7a5233')=>`<rect x="${x-s*.4}" y="${y+s*.4}" width="${s*.8}" height="${s*1.2}" fill="${dr}"/><path d="M${x} ${y-s*1.7}C${x+s*1.15} ${y-s*.6} ${x+s*1.1} ${y+s*.4} ${x} ${y+s*.55}C${x-s*1.1} ${y+s*.4} ${x-s*1.15} ${y-s*.6} ${x} ${y-s*1.7}Z" fill="${f}"/><path d="M${x} ${y-s*1.7}v-${s*.8}" stroke="#d9a520" stroke-width="1.5"/>`;
+const logs=(x,y,w,h,c='#7a5233',l='#5c3d25')=>{let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;for(let k=y+6;k<y+h;k+=6)s+=`<path d="M${x} ${k}h${w}" stroke="${l}" stroke-width="1"/>`;return s};
+const sun=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r*1.7}" fill="${c}" opacity=".25"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const water=(y,c,l)=>{let s=`<rect y="${y}" width="320" height="${200-y}" fill="${c}"/>`;for(let k=0;k<6;k++)s+=`<path d="M${20+k*52} ${y+10+(k%3)*12}h${18+(k%2)*14}" stroke="${l}" stroke-width="2" stroke-linecap="round"/>`;return s};
+const steam=(x)=>`<path d="M${x-16} 60c-6-8 6-12 0-22M${x} 56c-6-8 6-12 0-22M${x+16} 60c-6-8 6-12 0-22" stroke="#ffffffcc" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const horse=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><path d="M0 0h26l6-10 6 2-4 10v6h-4v10h-3V8H7v10H4V8L0 6Z"/><path d="M30-10l2-6 3 4" /></g>`;
+const bird=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><path d="M0 0C6-8 16-8 20 0L28-4 24 4C18 10 6 10 0 0Z"/><circle cx="18" cy="-1" r="1.4" fill="#fff"/></g>`;
+
+const A={
+sever:{
+food:[
+()=>plate()+[[95,130],[160,118],[225,132]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="44" ry="20" fill="#c98a3e"/><ellipse cx="${x}" cy="${y-4}" rx="36" ry="15" fill="#e8b55c"/><ellipse cx="${x}" cy="${y-6}" rx="28" ry="11" fill="#f7e2a3"/><circle cx="${x-8}" cy="${y-8}" r="3" fill="#d79c4c"/><circle cx="${x+9}" cy="${y-4}" r="4" fill="#d79c4c"/>`).join(''),
+()=>plate()+`<path d="M56 130C70 86 250 86 268 130C250 156 70 156 56 130Z" fill="#c98a3e"/><path d="M70 126C86 96 236 96 252 126" fill="none" stroke="#e6b060" stroke-width="5"/><path d="M84 112q12 8 0 16M112 104q12 8 0 16M140 100q12 8 0 16M168 100q12 8 0 16M196 102q12 8 0 16M224 108q12 8 0 16" stroke="#a86b2c" stroke-width="3" fill="none"/><path d="M268 130l22-18v34z" fill="#b97a34"/><path d="M200 132l44 0 10 12-44 6z" fill="#f4efe6" stroke="#a86b2c" stroke-width="2"/>`,
+()=>plate()+[[96,128,-10],[162,116,0],[226,130,10]].map(([x,y,r])=>`<g transform="rotate(${r} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="42" ry="22" fill="#6b4126"/><path d="M${x-40} ${y}q5-6 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0" stroke="#4d2c18" stroke-width="3" fill="none"/><ellipse cx="${x}" cy="${y-1}" rx="28" ry="12" fill="#f2c94c"/><circle cx="${x-6}" cy="${y-3}" r="3" fill="#e0a92c"/></g>`).join(''),
+()=>`<g transform="translate(40 40)" fill="#9c5b2e"><ellipse cx="60" cy="70" rx="44" ry="20"/><rect x="24" y="78" width="9" height="42" rx="3"/><rect x="40" y="82" width="9" height="38" rx="3"/><rect x="72" y="82" width="9" height="38" rx="3"/><rect x="88" y="78" width="9" height="42" rx="3"/><path d="M90 62L104 26L118 30L106 72Z"/><ellipse cx="116" cy="24" rx="13" ry="8"/><path d="M106 16l-8-20M102 4l-10-4M114 16l4-20M117 2l9-5" stroke="#9c5b2e" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M28 66q32-14 64 0M34 78q26-8 52 0M94 50l14 4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="120" cy="22" r="2.5" fill="#fff"/></g><g transform="translate(190 70)"><path d="M0 50C10 10 60 0 80 30L100 20 92 46C80 80 20 86 0 50Z" fill="#a8652f"/><path d="M14 50q30 16 62-4M24 38q22-10 46 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="76" cy="34" r="3" fill="#fff"/></g>`,
+()=>jar('#f2a33a','#c8372d')+[[250,150],[262,160],[244,164],[256,140]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#f6a23a"/><circle cx="${x-3}" cy="${y-3}" r="2.5" fill="#ffd28a"/>`).join('')+`<path d="M232 120c10-22 40-22 50-6-20-2-30 2-50 6z" fill="#5f8a45"/>`
+],
+craft:[
+()=>`<rect width="320" height="200" fill="#f1e3c6"/><path d="M110 196V150Q70 140 74 90Q78 30 160 10Q242 30 246 90Q250 140 210 150V196Z" fill="#e9c98f" stroke="#7a4a22" stroke-width="3"/><path d="M90 60h140M86 100h148M94 136h132" stroke="#1a1a1a" stroke-width="3"/>${[100,140,180].map(x=>horse(x,84,1,'#c8372d')).join('')}${[106,150,194].map(x=>bird(x,124,.9,'#1a1a1a')).join('')}<path d="M120 40l10-10 10 10 10-10 10 10 10-10 10 10 10-10 10 10" stroke="#c8372d" stroke-width="3" fill="none"/>`,
+()=>`<rect width="320" height="200" fill="#3c5a6e"/><ellipse cx="160" cy="176" rx="100" ry="10" fill="#0003"/><rect x="70" y="70" width="180" height="104" rx="6" fill="#f3ead6"/><path d="M60 70h200l-14-30H74Z" fill="#fbf4e3"/>${[0,1,2,3,4].map(i=>`<circle cx="${92+i*34}" cy="104" r="11" fill="#3c5a6e"/><circle cx="${92+i*34}" cy="104" r="5" fill="#f3ead6"/><path d="M${80+i*34} 132l12 14 12-14 -12-8z" fill="#3c5a6e"/>`).join('')}<path d="M76 160h168" stroke="#c9b58c" stroke-width="3"/>`,
+()=>`<rect width="320" height="200" fill="#e9dfd0"/><ellipse cx="160" cy="184" rx="130" ry="8" fill="#0002"/><g><path d="M70 180Q72 110 98 100Q124 110 126 180Z" fill="#fff"/><circle cx="98" cy="84" r="16" fill="#fff"/><path d="M74 140h48M72 160h52" stroke="#c8372d" stroke-width="6"/><path d="M80 120h36" stroke="#2f7a4b" stroke-width="5"/><path d="M84 76q14-14 28 0" fill="#c8372d"/><circle cx="92" cy="86" r="2" fill="#222"/><circle cx="104" cy="86" r="2" fill="#222"/><path d="M118 120l18-10 6 8-16 8" fill="#e2a83a"/></g><g><rect x="170" y="120" width="96" height="34" rx="16" fill="#fff"/><path d="M178 154v26M196 154v26M240 154v26M258 154v26" stroke="#fff" stroke-width="9"/><path d="M182 132h80" stroke="#2f7a4b" stroke-width="5"/><path d="M186 142h72" stroke="#c8372d" stroke-width="5"/><rect x="170" y="70" width="28" height="58" rx="12" fill="#fff"/><circle cx="184" cy="58" r="15" fill="#fff"/><path d="M172 92h24" stroke="#e2a83a" stroke-width="5"/><circle cx="179" cy="58" r="2" fill="#222"/><circle cx="189" cy="58" r="2" fill="#222"/><path d="M266 124q14-4 12 14" stroke="#fff" stroke-width="6" fill="none"/></g>`,
+()=>`<rect width="320" height="200" fill="#233c52"/><g transform="translate(160 100)" fill="none" stroke="#fff" stroke-width="1.6"><circle r="82"/><circle r="70" stroke-dasharray="3 4"/>${Array.from({length:12},(_,i)=>`<g transform="rotate(${i*30})"><path d="M0-18C12-34 12-52 0-66C-12-52-12-34 0-18Z"/><circle cy="-74" r="5"/><path d="M0-26v30" stroke-dasharray="2 3"/></g>`).join('')}<circle r="16"/><circle r="8" fill="#fff"/></g>`
+],
+place:[
+()=>land('#bcd4e6','#eef2ea')+water(150,'#4e7795','#cfe0ec')+`<path d="M40 154Q160 126 290 154Z" fill="#5d7a4b"/>`+logs(120,98,80,52)+`<rect x="132" y="76" width="56" height="22" fill="#86603e"/><rect x="144" y="58" width="32" height="18" fill="#8f6844"/><rect x="153" y="42" width="14" height="16" fill="#986f49"/>`+[[160,30,9],[132,70,6],[188,70,6],[146,52,5],[174,52,5],[126,94,5],[194,94,5],[160,68,6]].map(o=>onion(o[0],o[1],o[2],'#b8c3ca')).join('')+`<path d="M220 150l40-50 40 50z" fill="#8e9aa1"/>`+logs(230,120,60,30)+onion(260,92,5,'#b8c3ca'),
+()=>land('#d8e4ee','#f2efe8')+water(158,'#47708e','#cfe0ec')+`<rect x="30" y="98" width="260" height="62" fill="#8a8178"/>${Array.from({length:22},(_,i)=>`<ellipse cx="${36+(i%11)*24}" cy="${110+Math.floor(i/11)*24}" rx="11" ry="8" fill="${i%3?'#9b9187':'#7c736a'}"/>`).join('')}${[30,140,270].map(x=>`<rect x="${x-6}" y="84" width="36" height="76" fill="#8f857a"/><path d="M${x-10} 86L${x+12} 50L${x+34} 86Z" fill="#6b5b48"/>`).join('')}<rect x="168" y="52" width="40" height="46" fill="#f4f1ea"/>${onion(188,36,8,'#5b6d74','#f4f1ea')}`,
+()=>land('#cfe1ee','#f4f0e6')+`<path d="M0 160Q160 120 320 156V200H0Z" fill="#6c8a52"/><g><rect x="74" y="96" width="40" height="64" fill="#7a5233"/><path d="M68 98L94 56L120 98Z" fill="#5b4632"/><g transform="translate(94 70)" stroke="#5b4632" stroke-width="5"><path d="M0 0L-50-30M0 0L50 30M0 0L30-50M0 0L-30 50"/></g><g transform="translate(94 70)" fill="#e8dcc4">${[0,90,180,270].map(r=>`<rect x="4" y="-6" width="40" height="12" transform="rotate(${r-30})"/>`).join('')}</g></g>`+logs(170,118,110,44)+`<path d="M160 120L225 76L290 120Z" fill="#5b4632"/><rect x="190" y="130" width="18" height="16" fill="#f3e3b8" stroke="#c8372d" stroke-width="3"/><rect x="240" y="130" width="18" height="16" fill="#f3e3b8" stroke="#c8372d" stroke-width="3"/>`,
+()=>land('#c6d8ea','#f6f1e7')+water(160,'#5a7f9d','#d7e6f0')+`<path d="M0 162Q160 140 320 162V200H0Z" fill="#7a9a5c" opacity=".6"/>${[[60,104,40],[150,92,52],[248,108,40]].map(([x,y,w])=>`<rect x="${x-w/2}" y="${y}" width="${w}" height="${160-y}" fill="#fbf9f4" stroke="#ddd6c6"/><rect x="${x-w/4}" y="${y-22}" width="${w/2}" height="22" fill="#fbf9f4" stroke="#ddd6c6"/>${onion(x,y-34,w/6,'#3f7d5a','#fbf9f4')}<path d="M${x-w/4} ${y+14}h${w/2}" stroke="#d9cdb0" stroke-width="3"/>`).join('')}`
+]},
+
+tatarstan:{
+food:[
+()=>plate()+[[100,126,-8],[162,112,0],[222,128,10]].map(([x,y,r])=>`<g transform="rotate(${r} ${x} ${y})"><path d="M${x} ${y-38}L${x+42} ${y+22}H${x-42}Z" fill="#d49a49" stroke="#b07530" stroke-width="3" stroke-linejoin="round"/><path d="M${x} ${y-36}V${y+20}M${x} ${y-8}L${x-38} ${y+20}M${x} ${y-8}L${x+38} ${y+20}" stroke="#b07530" stroke-width="2"/><circle cx="${x}" cy="${y-6}" r="6" fill="#7a4a22"/></g>`).join(''),
+()=>plate()+`<path d="M90 150Q100 60 160 46Q220 60 230 150Z" fill="#d79a3c"/>${Array.from({length:60},(_,i)=>{const a=(i*47)%100/100,b=(i*29)%100/100,y=62+b*80,h=(y-46)/104*62,x=154+(a-.5)*2*h;return`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="12" height="5" rx="2.5" fill="${i%3?'#f0be5c':'#e5a540'}" transform="rotate(${(i*37)%180} ${x+6} ${y+2})"/>`}).join('')}<path d="M110 120q50-20 100 0M120 96q40-16 80 0" stroke="#f9d983" stroke-width="3" fill="none"/>`,
+()=>plate()+`<path d="M60 120V96Q60 74 160 74Q260 74 260 96V120Q260 142 160 142Q60 142 60 120Z" fill="#c98a3e"/><ellipse cx="160" cy="96" rx="100" ry="22" fill="#e2a957"/><path d="M160 96L250 106V130L160 120Z" fill="#fff"/><path d="M160 102l90 8v4l-90-8z" fill="#f2f0e9"/><path d="M160 107l90 8v5l-90-8z" fill="#f2c94c"/><path d="M160 112l90 8v5l-90-8z" fill="#9b5f3c"/><path d="M160 117l90 8v4l-90-8z" fill="#efe8d8"/><circle cx="200" cy="114" r="2.5" fill="#5a2a1a"/><circle cx="230" cy="120" r="2.5" fill="#5a2a1a"/>`,
+()=>plate()+[[110,124],[210,124]].map(([x,y])=>`<path d="M${x-56} ${y}A56 34 0 0 1 ${x+56} ${y}Z" fill="#efd39a" stroke="#c99a52" stroke-width="3"/><path d="M${x-50} ${y}h100" stroke="#f7e8a8" stroke-width="7"/><circle cx="${x-20}" cy="${y-16}" r="3" fill="#c48b3e"/><circle cx="${x+14}" cy="${y-22}" r="4" fill="#c48b3e"/>`).join(''),
+()=>bowl('#ffffff','#2f6b55','#f3d27a')+`<path d="M90 98q20-10 40 2t40-2 40 4 30-4M100 104q20 6 40-4t40 6 40-4M110 92q30 8 60-2t50 6" stroke="#fff6d8" stroke-width="4" fill="none"/>${[[120,100],[190,96],[160,104]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#5f8a45"/>`).join('')}`+steam(160)
+],
+craft:[
+()=>`<rect width="320" height="200" fill="#0f5c45"/><path d="M120 20h60v110q50 8 70 30q-4 22-40 22H110q-8-10-6-30Z" fill="#b5473a"/><path d="M120 20h60v14h-60z" fill="#2c3e8f"/>${[[150,60,'#f2c94c'],[150,98,'#2c8aa0'],[200,150,'#f2c94c'],[150,140,'#fff']].map(([x,y,c])=>`<path d="M${x} ${y+16}C${x-14} ${y+6} ${x-10} ${y-10} ${x-6} ${y-12}C${x-4} ${y-6} ${x} ${y-6} ${x} ${y-6}C${x} ${y-6} ${x+4} ${y-6} ${x+6} ${y-12}C${x+10} ${y-10} ${x+14} ${y+6} ${x} ${y+16}Z" fill="${c}"/>`).join('')}<path d="M122 80h56M124 120h54" stroke="#2f7a4b" stroke-width="5"/>`,
+()=>`<rect width="320" height="200" fill="#efe3c8"/><ellipse cx="160" cy="176" rx="110" ry="12" fill="#0002"/><path d="M60 160V120Q60 60 160 56Q260 60 260 120V160Z" fill="#1d4d3c"/><ellipse cx="160" cy="160" rx="100" ry="16" fill="#163b2e"/><path d="M70 140h180" stroke="#d9a520" stroke-width="6"/>${[0,1,2,3,4].map(i=>{const x=88+i*36;return`<path d="M${x} 126C${x-12} 116 ${x-8} 96 ${x} 90C${x+8} 96 ${x+12} 116 ${x} 126Z" fill="none" stroke="#d9a520" stroke-width="3"/><path d="M${x} 90v-14" stroke="#d9a520" stroke-width="2"/>`}).join('')}<path d="M100 80Q160 50 220 80" stroke="#d9a520" stroke-width="3" fill="none" stroke-dasharray="4 4"/>`,
+()=>`<rect width="320" height="200" fill="#0f5c45"/><g transform="translate(160 100)"><circle r="74" fill="#dcdfe3"/><circle r="66" fill="none" stroke="#a9adb3" stroke-width="3"/>${Array.from({length:10},(_,i)=>`<g transform="rotate(${i*36})"><path d="M0-28C14-38 14-54 0-60C-14-54-14-38 0-28Z" fill="none" stroke="#8a8f96" stroke-width="3"/><circle cy="-48" r="5" fill="${i%2?'#c0392b':'#2c8aa0'}"/></g>`).join('')}<circle r="20" fill="#d9a520"/><circle r="12" fill="#1f8f6a"/></g>`,
+()=>`<rect width="320" height="200" fill="#e9e2d2"/><rect x="70" y="20" width="180" height="170" fill="#2c7a5a"/><path d="M60 26h200l-20-22H80Z" fill="#2f6bb0"/><path d="M60 26h200" stroke="#f2c94c" stroke-width="6"/><rect x="96" y="54" width="128" height="110" fill="#cfe3ee" stroke="#f4f1ea" stroke-width="8"/><path d="M160 54v110M96 108h128" stroke="#f4f1ea" stroke-width="6"/>${[0,1,2,3,4,5,6].map(i=>`<circle cx="${84+i*25.5}" cy="40" r="6" fill="#f2c94c"/>`).join('')}<path d="M76 178h168" stroke="#2f6bb0" stroke-width="10"/>${[0,1,2,3,4].map(i=>`<path d="M${88+i*36} 172l8 12 8-12" fill="#f2c94c"/>`).join('')}`
+],
+place:[
+()=>land('#f2dfb3','#fbf4e4')+`<rect y="150" width="320" height="50" fill="#f4f1ea"/>${Array.from({length:10},(_,i)=>`<rect x="${i*34+6}" y="142" width="18" height="10" fill="#f4f1ea"/>`).join('')}<rect x="54" y="96" width="36" height="56" fill="#b5473a"/><rect x="60" y="72" width="24" height="24" fill="#c0503f"/><path d="M62 72L72 22L82 72Z" fill="#2f6b55"/><rect x="170" y="96" width="90" height="56" fill="#fbfaf6" stroke="#d6cfbf"/><path d="M186 96C186 60 244 60 244 96Z" fill="#2c8aa0"/>${[160,180,250,270].map((x,i)=>`<rect x="${x-4}" y="${i%3?52:40}" width="8" height="${150-(i%3?52:40)}" fill="#fbfaf6" stroke="#d6cfbf"/><path d="M${x-5} ${i%3?52:40}L${x} ${i%3?30:18}L${x+5} ${i%3?52:40}Z" fill="#2c8aa0"/>`).join('')}`,
+()=>land('#e6eef2','#f6f2e6')+`<path d="M0 150Q160 130 320 150V200H0Z" fill="#7ba05b"/><rect x="0" y="176" width="320" height="24" fill="#4f86a8"/><rect x="200" y="40" width="34" height="116" fill="#e9e1cf"/><path d="M196 40h42v-6h-42z" fill="#cfc4ac"/><rect x="211" y="20" width="12" height="20" fill="#e9e1cf"/><path d="M206 60h22M206 90h22" stroke="#cfc4ac" stroke-width="3"/><rect x="60" y="100" width="90" height="56" fill="#e3d9c3"/><path d="M60 100h90" stroke="#cfc4ac" stroke-width="6"/><path d="M74 156v-30a10 10 0 0 1 20 0v30M116 156v-30a10 10 0 0 1 20 0v30" fill="#a89a7d"/><path d="M60 120l-10 36M150 112l14 44" stroke="#c9bea6" stroke-width="4"/>`,
+()=>land('#cfe0ec','#f4f0e6')+water(140,'#4f7f99','#d7e6f0')+`<path d="M30 146Q160 60 290 146Z" fill="#7b9b58"/><rect x="104" y="80" width="112" height="44" fill="#f8f6ef" stroke="#ddd6c6"/>${[[130,68,8],[160,58,10],[190,68,8]].map(o=>onion(o[0],o[1],o[2],'#3b4f6e','#f8f6ef')).join('')}<rect x="226" y="72" width="18" height="52" fill="#f8f6ef" stroke="#ddd6c6"/><path d="M224 72l11-26 11 26z" fill="#3b4f6e"/>`,
+()=>land('#cfe0ec','#f4f0e6')+water(158,'#5a8aa6','#d7e6f0')+`<path d="M0 160Q160 140 320 158V200H0Z" fill="#7b9b58" opacity=".7"/>${[30,60,90,262,292].map((x,i)=>`<rect x="${x-3}" y="${70+i%2*10}" width="6" height="${90-i%2*10}" fill="#6b4b33"/><path d="M${x} ${40+i%2*10}l-18 40h36zM${x} ${60+i%2*10}l-22 46h44z" fill="#2f5d3a"/>`).join('')}<rect x="120" y="104" width="110" height="54" fill="#e8c9a0"/><path d="M114 106L175 76L236 106Z" fill="#8a3b2a"/>${[0,1,2,3].map(i=>`<rect x="${132+i*24}" y="118" width="14" height="22" fill="#fbf4e4" stroke="#8a3b2a" stroke-width="2"/>`).join('')}`
+]},
+
+bashkortostan:{
+food:[
+()=>plate()+`${Array.from({length:14},(_,i)=>`<path d="M${70+(i%7)*26} ${116+Math.floor(i/7)*22}l14-10 14 10-14 10z" fill="#f4e7c4" stroke="#d9c89a"/>`).join('')}${[[110,108],[160,100],[210,110],[140,124],[190,126]].map(([x,y])=>`<path d="M${x-16} ${y}q6-14 18-12q14 2 14 14q-4 12-18 10q-14-2-14-12z" fill="#8a4b2f"/>`).join('')}${[[130,96],[180,114],[220,96]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="9" ry="5" fill="none" stroke="#f7f1de" stroke-width="3"/>`).join('')}`,
+()=>bowl('#a86b3c','#8a542d','#f7f4ec')+`<path d="M70 120q90 18 180 0" stroke="#6b3e1f" stroke-width="4" fill="none"/><path d="M76 140q84 16 168 0" stroke="#e2a92b" stroke-width="3" fill="none" stroke-dasharray="6 6"/><path d="M120 94q30 8 60-2" stroke="#fff" stroke-width="4" fill="none"/>`,
+()=>`<rect width="320" height="200" fill="#f7e6b8"/>${Array.from({length:24},(_,i)=>{const c=i%6,r=Math.floor(i/6),x=40+c*44+(r%2)*22,y=30+r*38;return`<path d="M${x} ${y-22}l20 11v22l-20 11-20-11v-22z" fill="${(i*7)%5?'#e8a92a':'#c97f12'}" stroke="#f3cd6d" stroke-width="3"/>`}).join('')}<path d="M180 200c0-30 40-40 60-20 20-30 70-10 60 20z" fill="#e8a92a" opacity=".6"/>`,
+()=>plate()+`<path d="M80 150Q90 88 160 80Q230 88 240 150Z" fill="#d58f2f"/>${Array.from({length:40},(_,i)=>{const x=96+(i*53)%130,y=90+(i*31)%56;return`<circle cx="${x}" cy="${y}" r="6" fill="${i%3?'#f0bf5c':'#e2a440'}"/>`}).join('')}<path d="M110 100q50-24 100 0" stroke="#f9d983" stroke-width="3" fill="none"/>`,
+()=>`<rect width="320" height="200" fill="#d7c3a1"/><path d="M40 170Q160 150 280 170L290 190H30Z" fill="#a8773f"/>${Array.from({length:22},(_,i)=>{const x=60+(i*41)%200,y=120+(i*23)%50;return`<ellipse cx="${x}" cy="${y}" rx="14" ry="12" fill="${i%2?'#f4ecd8':'#e9dec2'}" stroke="#c9b791"/>`}).join('')}`
+],
+craft:[
+()=>land('#a9d1ee','#eaf3e4')+`<path d="M0 170Q160 150 320 170V200H0Z" fill="#5e8f48"/><rect x="128" y="20" width="56" height="170" fill="#6b4b33"/><rect x="146" y="80" width="20" height="56" rx="8" fill="#2a1d14"/><path d="M150 84h12M150 132h12" stroke="#8a6a4e" stroke-width="3"/><path d="M190 20v160" stroke="#c9a66b" stroke-width="3"/><path d="M182 160h16M182 120h16" stroke="#c9a66b" stroke-width="3"/>${[[200,98],[214,110],[206,124],[224,92],[110,110],[100,90]].map(([x,y])=>`<g transform="translate(${x} ${y})"><ellipse rx="6" ry="4" fill="#e2a92b" stroke="#2a1d14"/><path d="M-2-4v8M2-4v8" stroke="#2a1d14" stroke-width="1.5"/><ellipse cx="-2" cy="-6" rx="4" ry="3" fill="#fff9" /></g>`).join('')}<path d="M136 60h40M136 64l6 6M176 64l-6 6" stroke="#e2a92b" stroke-width="3"/>`,
+()=>`<rect width="320" height="200" fill="#1d5a8c"/><rect x="40" y="26" width="240" height="148" fill="#1d1d1d"/><rect x="50" y="36" width="220" height="128" fill="none" stroke="#e2a92b" stroke-width="4"/>${[0,1,2].map(i=>{const x=100+i*60;return`<path d="M${x-26} 120C${x-26} 76 ${x} 70 ${x} 96C${x} 70 ${x+26} 76 ${x+26} 120" fill="none" stroke="#c0392b" stroke-width="6"/><path d="M${x-26} 120c8 0 10-10 4-14M${x+26} 120c-8 0-10-10-4-14" fill="none" stroke="#c0392b" stroke-width="6"/><path d="M${x} 100l-8 30h16z" fill="#2f9a54"/>`}).join('')}<path d="M50 146h220" stroke="#2f9a54" stroke-width="6" stroke-dasharray="14 8"/>`,
+()=>`<rect width="320" height="200" fill="#eef4ea"/><g transform="rotate(-18 160 100)"><rect x="20" y="92" width="290" height="16" rx="8" fill="#b88a4a"/><path d="M20 100h290" stroke="#d6aa62" stroke-width="3"/>${[200,230,256,282].map(x=>`<ellipse cx="${x}" cy="100" rx="4" ry="5" fill="#4a2f17"/>`).join('')}<path d="M60 92v16M120 92v16" stroke="#8a6431" stroke-width="3"/></g><path d="M40 170q40-30 70 0t70 0 70 0" stroke="#1d5a8c" stroke-width="3" fill="none" opacity=".4"/>`,
+()=>`<rect width="320" height="200" fill="#1d5a8c"/><path d="M60 200V150Q60 110 100 104Q90 90 92 70Q96 40 124 38Q152 40 154 70Q154 96 140 104Q170 112 176 150V200Z" fill="#0f3456"/><path d="M150 78l10 4" stroke="#0f3456" stroke-width="6"/>${[0,1,2].map(i=>`<path d="M${174+i*30} ${60-i*10}q14 20 0 40" stroke="#e2a92b" stroke-width="4" fill="none" stroke-linecap="round"/>`).join('')}${[0,1,2,3].map(i=>`<path d="M${180+i*26} ${120}q8 6 16 0t16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity="${1-i*.2}"/>`).join('')}`
+],
+place:[
+()=>land('#a9cbe6','#eef0e4')+`<path d="M0 30L80 20 160 34 240 18 320 30V200H0Z" fill="#9a8e7c"/><path d="M60 200V120Q160 30 260 120V200Z" fill="#2b2520"/><path d="M90 200V140Q160 80 230 140V200Z" fill="#1c1814"/><g fill="#c0502d" transform="translate(120 128)"><path d="M0 20C0 4 10-4 30-4C50-4 60 6 60 20V30H52V22H46V30H38V20H20V30H12V20Q4 24 0 20Z"/><path d="M60 12q8 2 6 14" stroke="#c0502d" stroke-width="3" fill="none"/></g><path d="M0 190Q160 176 320 190V200H0Z" fill="#5e8f48"/>`,
+()=>land('#b9d7ef','#f1f2e8')+water(160,'#4f86b8','#d8eaf5')+`<path d="M180 160L230 70 320 60V160Z" fill="#6d8f5a"/><rect x="210" y="56" width="50" height="20" fill="#7d8b91"/><g fill="#2c3238"><path d="M214 56L218 30 230 18 244 6 250 10 246 22 256 18 262 26 252 32 258 46 252 56Z"/><path d="M234 20l-8-12 8 4z"/></g>`,
+()=>land('#a9cbe6','#f4efe0')+`<path d="M0 170H320V200H0Z" fill="#c9b77a"/><path d="M60 172Q100 150 140 60Q160 30 180 60Q220 150 260 172Z" fill="#6d8f5a"/><path d="M140 60Q160 30 180 60Q168 80 160 120Q154 80 140 60Z" fill="#8aa86b"/><path d="M0 178Q160 168 320 178" stroke="#e2c36a" stroke-width="3" fill="none"/>${[0,1,2].map(i=>`<path d="M${30+i*110} 185l3-4 3 4" stroke="#7a6a3a" stroke-width="2" fill="none"/>`).join('')}`,
+()=>land('#bcdcef','#eef4e8')+`<path d="M0 90L60 60 120 84 180 50 240 80 320 56V200H0Z" fill="#6d8fb0"/>${Array.from({length:16},(_,i)=>{const x=10+i*20,h=40+(i*13)%30;return`<path d="M${x} ${150-h}l-14 ${h}h28z" fill="${i%2?'#2f6b3a':'#3a7d45'}"/>`}).join('')}`+water(150,'#4f9ac9','#dff0fa')+`<path d="M120 168h80l-10 10h-60z" fill="#e2a92b"/><path d="M140 168v-14M150 160l30-6" stroke="#6b4b33" stroke-width="3"/><circle cx="140" cy="150" r="5" fill="#c0392b"/>`
+]},
+
+dagestan:{
+food:[
+()=>plate()+`${Array.from({length:12},(_,i)=>`<path d="M${80+(i%6)*24} ${112+Math.floor(i/6)*24}l14-12 14 12-14 12z" fill="#f7efdc" stroke="#e0d2b2"/>`).join('')}${[[230,112],[248,128],[222,132]].map(([x,y])=>`<path d="M${x-14} ${y}q6-12 16-10q12 2 12 12q-4 10-16 8q-12-2-12-10z" fill="#7a3e26"/>`).join('')}<ellipse cx="160" cy="70" rx="40" ry="12" fill="#fff" stroke="#0002"/><ellipse cx="160" cy="68" rx="32" ry="8" fill="#e9e3cc"/><circle cx="150" cy="67" r="2" fill="#5f8a45"/><circle cx="168" cy="69" r="2" fill="#5f8a45"/>`,
+()=>plate()+`<ellipse cx="160" cy="132" rx="96" ry="26" fill="#e6c38a"/><ellipse cx="160" cy="128" rx="90" ry="22" fill="#d9ad6a"/>${[0,1,2,3,4,5].map(i=>{const a=i*Math.PI/3;return`<path d="M160 128L${(160+90*Math.cos(a)).toFixed(1)} ${(128+22*Math.sin(a)).toFixed(1)}" stroke="#b9874a" stroke-width="2"/>`}).join('')}<path d="M160 128L250 128A90 22 0 0 1 205 147Z" fill="#5f8a45"/><circle cx="120" cy="124" r="3" fill="#b9874a"/><circle cx="190" cy="118" r="3" fill="#b9874a"/>`,
+()=>plate()+[[96,126],[160,112],[224,128]].map(([x,y])=>`<path d="M${x-36} ${y+10}Q${x} ${y-40} ${x+36} ${y+10}Q${x} ${y+24} ${x-36} ${y+10}Z" fill="#f4ecdb" stroke="#d6c8aa" stroke-width="2"/><path d="M${x-28} ${y}${Array.from({length:7},(_,k)=>`l4 -6 4 6`).join('')}" stroke="#c9b48a" stroke-width="2" fill="none" transform="translate(0 -8)"/>`).join(''),
+()=>jar('#4a2c1a','#6e2a1c')+`${[[246,150],[262,160],[240,166],[266,140],[252,172]].map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="5" fill="${i%2?'#c89a5a':'#7a5233'}"/>`).join('')}<path d="M60 160q20-30 40 0" fill="#e0c08a"/><ellipse cx="80" cy="162" rx="22" ry="6" fill="#c9a56a"/>`,
+()=>plate()+[[110,124],[160,110],[210,124],[135,138],[185,138]].map(([x,y])=>`<path d="M${x} ${y-16}l26 14-26 14-26-14z" fill="#b07a3a"/><path d="M${x} ${y-16}l26 14-26 4-26-4z" fill="#c99350"/>`).join('')
+],
+craft:[
+()=>`<rect width="320" height="200" fill="#5b1f1a"/><ellipse cx="160" cy="184" rx="70" ry="8" fill="#0004"/><path d="M128 40h64l-8 22Q236 90 220 150Q208 182 160 184Q112 182 100 150Q84 90 136 62Z" fill="#d7dadf"/><path d="M196 70q50 4 40 50q-4 20-24 26" stroke="#c4c8ce" stroke-width="8" fill="none"/><path d="M128 40l-26-10 28 0z" fill="#c4c8ce"/><path d="M110 110h100M104 140h112M120 80h80" stroke="#3a3d42" stroke-width="2"/>${[0,1,2,3,4].map(i=>`<path d="M${122+i*18} 112q9 12 18 0q-9 14-18 0z" fill="#3a3d42"/><circle cx="${131+i*18}" cy="128" r="3" fill="#3a3d42"/>`).join('')}<path d="M118 160q42 14 84 0" stroke="#e0b452" stroke-width="3" fill="none"/>`,
+()=>`<rect width="320" height="200" fill="#efe5d8"/><rect x="60" y="80" width="200" height="90" rx="6" fill="#4a2a1a"/><path d="M52 80h216l-10-26H62Z" fill="#5c3522"/><rect x="70" y="92" width="180" height="66" fill="none" stroke="#d9d9d9" stroke-width="2"/>${[0,1,2,3,4].map(i=>`<path d="M${90+i*36} 125l12-18 12 18-12 18z" fill="none" stroke="#d9d9d9" stroke-width="2"/><circle cx="${102+i*36}" cy="125" r="3" fill="#d9d9d9"/>`).join('')}<path d="M80 66h160" stroke="#d9d9d9" stroke-width="2" stroke-dasharray="4 3"/><rect x="270" y="20" width="10" height="170" rx="5" fill="#4a2a1a" transform="rotate(12 275 105)"/><path d="M268 60l16 4M264 90l16 4M260 120l16 4" stroke="#d9d9d9" stroke-width="2"/>`,
+()=>`<rect width="320" height="200" fill="#e8dccb"/><ellipse cx="160" cy="184" rx="70" ry="8" fill="#0002"/><path d="M140 30h40v20Q230 70 224 130Q218 182 160 184Q102 182 96 130Q90 70 140 50Z" fill="#c56a3e"/><path d="M180 50q40 0 36 40" stroke="#b55c32" stroke-width="10" fill="none"/><path d="M104 100h112M102 140h116" stroke="#f3ece0" stroke-width="2"/>${[0,1,2,3,4,5].map(i=>`<path d="M${112+i*18} 104q9 16 0 32M${112+i*18} 120h14" stroke="#f3ece0" stroke-width="2" fill="none"/>`).join('')}<path d="M120 160q40 12 80 0" stroke="#f3ece0" stroke-width="2" fill="none"/>`,
+()=>`<rect width="320" height="200" fill="#efe5d8"/><rect x="30" y="20" width="260" height="160" fill="#9c2b22"/><rect x="42" y="32" width="236" height="136" fill="none" stroke="#1f3b6b" stroke-width="10"/><rect x="42" y="32" width="236" height="136" fill="none" stroke="#e8d3a6" stroke-width="2" stroke-dasharray="6 4"/>${[100,160,220].map(x=>`<path d="M${x} 52l30 48-30 48-30-48z" fill="#1f3b6b"/><path d="M${x} 72l18 28-18 28-18-28z" fill="#e8d3a6"/><path d="M${x} 88l8 12-8 12-8-12z" fill="#9c2b22"/>`).join('')}${[30,290].map(x=>Array.from({length:8},(_,i)=>`<path d="M${x} ${28+i*20}h${x<100?-10:10}" stroke="#e8d3a6" stroke-width="2"/>`).join('')).join('')}`
+],
+place:[
+()=>land('#bcd8ee','#f5ede2')+water(168,'#3f7fa8','#d8eaf5')+`<path d="M0 168L120 120 200 70 320 40V168Z" fill="#a88f6c"/><path d="M0 160L120 112 200 62 320 32" stroke="#d9c7a3" stroke-width="10" fill="none"/>${Array.from({length:14},(_,i)=>{const t=i/13,x=t*320,y=160-(t<.37?t/.37*48:t<.62?48+(t-.37)/.25*50:98+(t-.62)/.38*30);return`<rect x="${x-4}" y="${y-12}" width="9" height="8" fill="#d9c7a3"/>`}).join('')}<rect x="236" y="20" width="70" height="40" fill="#c9b48e"/>${[0,1,2,3,4].map(i=>`<rect x="${238+i*14}" y="12" width="8" height="10" fill="#c9b48e"/>`).join('')}`,
+()=>land('#b8d6ec','#f2ece2')+`<path d="M0 20L60 30 90 200H0Z" fill="#9b7f62"/><path d="M320 10L240 30 200 200H320Z" fill="#8a6f55"/><path d="M60 30L90 200H200L240 30Z" fill="#6d5642" opacity=".5"/><path d="M110 200Q140 150 130 120Q150 90 150 60" stroke="#2bc0b8" stroke-width="16" fill="none"/><path d="M110 200Q140 150 130 120Q150 90 150 60" stroke="#7fe3dc" stroke-width="4" fill="none"/><path d="M0 80L50 90M320 70L250 86M0 130L70 140M320 130L230 140" stroke="#7a6048" stroke-width="3"/>`,
+()=>land('#b8d6ec','#f3ede3')+`<path d="M0 200L80 110 160 60 240 110 320 200Z" fill="#8f7e6a"/>${[[118,96,36,26],[150,76,40,30],[188,90,34,26],[132,118,40,28],[172,112,36,26],[206,118,30,24]].map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#b8a083"/><rect x="${x+6}" y="${y+8}" width="7" height="9" fill="#3b2d22"/><path d="M${x} ${y}h${w-8}" stroke="#7a6650" stroke-width="3"/>`).join('')}<path d="M40 60q14-10 28 0" stroke="#3b2d22" stroke-width="2.5" fill="none"/>`,
+()=>land('#bcd6ea','#f6ecd8')+`<path d="M0 120L50 80 100 110 160 70 220 104 280 76 320 96V200H0Z" fill="#7f9465"/><path d="M20 200Q90 70 170 80Q250 90 300 200Z" fill="#e6c48a"/><path d="M60 200Q120 100 170 96Q220 100 250 200Z" fill="#f0d49e"/><path d="M90 150q40-10 80 0M110 172q50-8 100 0" stroke="#d6ae6c" stroke-width="2" fill="none"/>`
+]},
+
+buryatia:{
+food:[
+()=>plate()+[[96,128],[160,114],[224,130]].map(([x,y])=>`<path d="M${x-34} ${y+12}Q${x-36} ${y-20} ${x-8} ${y-30}L${x+8} ${y-30}Q${x+36} ${y-20} ${x+34} ${y+12}Q${x} ${y+24} ${x-34} ${y+12}Z" fill="#f6efe1" stroke="#ddd0b6" stroke-width="2"/>${[-20,-10,0,10,20].map(d=>`<path d="M${x+d*.4} ${y-28}Q${x+d} ${y-10} ${x+d*1.4} ${y+8}" stroke="#ddd0b6" stroke-width="2" fill="none"/>`).join('')}<ellipse cx="${x}" cy="${y-30}" rx="8" ry="4" fill="#7a4a2b"/>`).join('')+steam(160),
+()=>bowl('#ffffff','#123f66','#e8c770')+`${[[120,96],[170,92],[205,100],[150,102]].map(([x,y])=>`<path d="M${x-16} ${y}q6-14 18-12q14 2 14 14q-4 12-18 10q-14-2-14-12z" fill="#8a4b2f"/>`).join('')}<path d="M100 92h12M216 92h10" stroke="#5f8a45" stroke-width="4"/>`+steam(160),
+()=>bowl('#f3ead6','#b98a4a','#fbf3dc')+`<path d="M110 100q50-16 100 0" stroke="#e8d7a8" stroke-width="5" fill="none"/><rect x="200" y="40" width="10" height="70" rx="5" fill="#8a6431" transform="rotate(30 205 75)"/><ellipse cx="186" cy="104" rx="16" ry="8" fill="#8a6431"/>`,
+()=>`<rect width="320" height="200" fill="#e9eef2"/><rect x="20" y="130" width="280" height="40" rx="6" fill="#a87a4f"/>${[0,1].map(i=>`<g transform="translate(${30+i*20} ${70+i*40}) scale(${1-i*.1})"><path d="M10 40C40 0 160 0 210 40C160 76 40 76 10 40Z" fill="${i?'#c79a52':'#b7c2cb'}"/><path d="M210 40l30-24v48z" fill="${i?'#b0843f':'#9eaab4'}"/><circle cx="40" cy="34" r="5" fill="#fff"/><circle cx="40" cy="34" r="2" fill="#222"/><path d="M60 22q10 18 0 36M90 16q6 24 0 46" stroke="#0002" stroke-width="3" fill="none"/></g>`).join('')}`,
+()=>`<rect width="320" height="200" fill="#fdf3e3"/><ellipse cx="110" cy="176" rx="60" ry="8" fill="#0002"/><path d="M60 110Q64 172 110 174Q156 172 160 110Z" fill="#2b6fb3"/><ellipse cx="110" cy="110" rx="50" ry="12" fill="#2b6fb3"/><ellipse cx="110" cy="110" rx="44" ry="9" fill="#d9b88f"/><path d="M70 140h80" stroke="#fff" stroke-width="3"/><path d="M200 170V96Q200 70 240 70Q280 70 280 96V170Z" fill="#9aa3ab"/><path d="M200 100q-26-6-30 20" stroke="#9aa3ab" stroke-width="8" fill="none"/><path d="M280 96q20 0 22 22" stroke="#9aa3ab" stroke-width="8" fill="none"/><rect x="222" y="60" width="36" height="12" rx="4" fill="#7d868e"/>`+steam(110)
+],
+craft:[
+()=>`<rect width="320" height="200" fill="#123f66"/><path d="M0 100h320" stroke="#5b3a1f" stroke-width="26"/>${[60,260].map(x=>`<rect x="${x-14}" y="88" width="28" height="24" rx="4" fill="#c9ced4"/><circle cx="${x}" cy="100" r="6" fill="#e2603a"/>`).join('')}<g transform="translate(160 100)"><circle r="46" fill="#d7dbe0"/><circle r="38" fill="none" stroke="#9aa1a9" stroke-width="3"/>${Array.from({length:8},(_,i)=>`<circle cx="${(28*Math.cos(i*Math.PI/4)).toFixed(1)}" cy="${(28*Math.sin(i*Math.PI/4)).toFixed(1)}" r="5" fill="${i%2?'#e2603a':'#2bb0a0'}"/>`).join('')}<circle r="12" fill="#e2603a"/></g>`,
+()=>`<rect width="320" height="200" fill="#fdf3e3"/><path d="M100 10h120" stroke="#5b3a1f" stroke-width="6"/><rect x="96" y="14" width="128" height="176" fill="#2c6e49"/><rect x="108" y="30" width="104" height="130" fill="#e88a1a"/><rect x="116" y="38" width="88" height="114" fill="#f6e3b8"/><g transform="translate(160 95)"><circle r="40" fill="#c0392b"/><circle r="30" fill="#f6e3b8"/>${Array.from({length:8},(_,i)=>`<path d="M0-30L6-16H-6Z" fill="#2b6fb3" transform="rotate(${i*45})"/>`).join('')}<rect x="-14" y="-14" width="28" height="28" fill="#2b6fb3" transform="rotate(45)"/><circle r="8" fill="#e88a1a"/></g><path d="M96 170h128" stroke="#c0392b" stroke-width="6"/><path d="M110 190v-10M210 190v-10" stroke="#5b3a1f" stroke-width="4"/>`,
+()=>`<rect width="320" height="200" fill="#e9e1d4"/><rect x="40" y="40" width="240" height="120" rx="10" fill="#d4c4a6"/><rect x="54" y="54" width="212" height="92" rx="6" fill="none" stroke="#7a3e26" stroke-width="6"/>${[0,1,2,3].map(i=>`<path d="M${80+i*50} 100c0-20 20-20 20 0s20 20 20 0" stroke="#123f66" stroke-width="5" fill="none"/>`).join('')}<path d="M40 160q-4 20 16 24h208q20-4 16-24" fill="#c2b090"/><circle cx="270" cy="170" r="20" fill="#d4c4a6" stroke="#b9a684" stroke-width="3"/><path d="M262 170a8 8 0 1 1 16 0" stroke="#b9a684" stroke-width="3" fill="none"/>`,
+()=>`<rect width="320" height="200" fill="#f4e7d0"/><rect x="40" y="20" width="240" height="160" fill="#7a5233"/><rect x="110" y="40" width="100" height="120" fill="#cfe3ee" stroke="#fff" stroke-width="6"/><path d="M160 40v120M110 100h100" stroke="#fff" stroke-width="4"/>${[60,220].map(x=>`<rect x="${x}" y="40" width="40" height="120" fill="#2b6fb3"/><circle cx="${x+20}" cy="76" r="9" fill="#e85a4f"/><circle cx="${x+20}" cy="124" r="9" fill="#f2c94c"/><path d="M${x+20} 85v30" stroke="#5aa35a" stroke-width="3"/><path d="M${x+20} 100l-8-6M${x+20} 106l8-6" stroke="#5aa35a" stroke-width="3"/>`).join('')}<path d="M100 40l60-18 60 18z" fill="#f2c94c"/><circle cx="160" cy="32" r="5" fill="#e85a4f"/>`
+],
+place:[
+()=>land('#9fc8e6','#e8f2f6')+`<path d="M0 110L70 70 130 100 200 60 260 90 320 70V130H0Z" fill="#7a8fb6"/>`+water(124,'#1f6ea8','#bfe2f5')+`<path d="M200 200L210 120 250 100 280 112 300 200Z" fill="#8a7a6a"/><path d="M250 100l10-20 10 26" fill="#9b8b7a"/><path d="M60 150h40M140 170h60" stroke="#e6f6ff" stroke-width="3"/>`,
+()=>land('#ffd9a0','#fdf5ea')+`<path d="M0 170H320V200H0Z" fill="#c9b48a"/><rect x="90" y="110" width="140" height="60" fill="#fbf7ef"/>${[0,1,2,3,4].map(i=>`<rect x="${100+i*26}" y="126" width="12" height="44" fill="#b8352b"/>`).join('')}<path d="M70 114Q160 92 250 114L262 104Q160 78 58 104Z" fill="#d9a520"/><rect x="120" y="76" width="80" height="26" fill="#fbf7ef"/><path d="M108 80Q160 62 212 80L222 72Q160 50 98 72Z" fill="#d9a520"/><path d="M160 56v-22" stroke="#e8a21a" stroke-width="5"/><circle cx="160" cy="30" r="6" fill="#e8a21a"/><path d="M30 170V120M290 170V120" stroke="#6b4b33" stroke-width="3"/><path d="M30 122l40 10M290 122l-40 10" stroke="#2b6fb3" stroke-width="4" stroke-dasharray="6 3"/>`,
+()=>land('#bcdcef','#f4eedf')+`<path d="M0 170Q160 150 320 170V200H0Z" fill="#7ba05b"/><rect x="60" y="90" width="150" height="80" fill="#2b6fb3"/><path d="M50 94L135 46L220 94Z" fill="#2c6e49"/><path d="M50 94L135 46L220 94" stroke="#f2c94c" stroke-width="4" fill="none"/>${[80,150].map(x=>`<rect x="${x}" y="108" width="40" height="40" fill="#cfe3ee" stroke="#fff" stroke-width="4"/><rect x="${x-10}" y="106" width="10" height="44" fill="#f2c94c"/><rect x="${x+40}" y="106" width="10" height="44" fill="#f2c94c"/><circle cx="${x-5}" cy="128" r="3" fill="#e85a4f"/><circle cx="${x+45}" cy="128" r="3" fill="#e85a4f"/>`).join('')}<path d="M240 170v-40h50v40" fill="#e85a4f"/><path d="M236 132h58" stroke="#2c6e49" stroke-width="6"/>`,
+()=>land('#a9cdea','#f1ecd8')+`<path d="M0 100L60 50 110 80 170 40 230 76 280 46 320 70V140H0Z" fill="#7b88a8"/><path d="M40 58l20-8 12 10M160 44l10-4 8 8" stroke="#fff" stroke-width="5" fill="none"/><path d="M0 130Q160 110 320 130V200H0Z" fill="#c9b878"/><path d="M0 150Q160 140 320 152" stroke="#a89a5c" stroke-width="2" fill="none"/>${[[90,160],[130,168],[200,158]].map(([x,y])=>horse(x,y,.9,'#5b3a1f')).join('')}`
+]},
+
+yakutia:{
+food:[
+()=>plate('#e9f2f7')+Array.from({length:9},(_,i)=>{const x=86+(i%3)*50+(i>5?10:0),y=112+Math.floor(i/3)*16;return`<path d="M${x} ${y}c10-16 34-16 40-2c-4 10-14 14-26 12c10-2 14-8 10-12c-6-4-18-2-24 2z" fill="#f7f4f0" stroke="#d6dee4" stroke-width="2"/><path d="M${x+6} ${y-2}c8-8 20-8 26 0" stroke="#e8c8c0" stroke-width="2" fill="none"/>`}).join('')+`<circle cx="240" cy="96" r="3" fill="#333"/><circle cx="248" cy="100" r="2" fill="#333"/>`,
+()=>bowl('#ffffff','#0b2340','#f6f0ea')+`${Array.from({length:14},(_,i)=>`<rect x="${88+(i*37)%140}" y="${86+(i*13)%20}" width="14" height="12" rx="2" fill="${i%2?'#f1c4b6':'#f7d6cb'}" stroke="#e4a998"/>`).join('')}${[[110,92],[180,100],[214,90]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="9" ry="5" fill="none" stroke="#8fb36a" stroke-width="3"/>`).join('')}`,
+()=>bowl('#f3ead6','#7a5233','#fffaf0')+`<path d="M100 100q30-26 60-8q30-22 60 6" fill="#fffdf6" stroke="#efe4cc" stroke-width="2"/>${[[120,94,'#c0392b'],[136,100,'#2f3e8f'],[170,90,'#c0392b'],[190,98,'#2f3e8f'],[206,92,'#c0392b'],[150,96,'#c0392b']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="5" fill="${c}"/>`).join('')}`,
+()=>`<rect width="320" height="200" fill="#eaf4f7"/><ellipse cx="160" cy="184" rx="70" ry="8" fill="#0002"/><path d="M96 40H224L212 120Q160 136 108 120Z" fill="#a87a4a"/><ellipse cx="160" cy="40" rx="64" ry="12" fill="#c99a62"/><ellipse cx="160" cy="42" rx="56" ry="9" fill="#f7f4ec"/><path d="M102 70h116M106 96h108" stroke="#5b3a1f" stroke-width="3"/>${[0,1,2,3,4,5].map(i=>`<path d="M${112+i*18} 76l9 14 9-14" stroke="#5b3a1f" stroke-width="2" fill="none"/>`).join('')}<path d="M120 124l-14 56M160 130v52M200 124l14 56" stroke="#a87a4a" stroke-width="9" stroke-linecap="round"/>`,
+()=>`<rect width="320" height="200" fill="#eaf4f7"/><rect x="30" y="110" width="260" height="60" rx="8" fill="#a87a4f"/><path d="M30 120h260" stroke="#8a6038" stroke-width="3"/>${[0,1,2,3].map(i=>`<g transform="translate(${54+i*58} ${70})"><path d="M0 60L8 0H52L46 60Z" fill="#b5463a"/><path d="M8 0H52L50 10H6Z" fill="#c9645a"/>${[0,1,2].map(k=>`<path d="M${10+k*2} ${18+k*14}q12 6 26-2" stroke="#f3e3dc" stroke-width="2" fill="none"/>`).join('')}</g>`).join('')}`
+],
+craft:[
+()=>`<rect width="320" height="200" fill="#0b2340"/><g transform="translate(170 104) rotate(-18) scale(.78)"><path d="M-60-34A40 34 0 1 0 -60 34H110" fill="none" stroke="#c9d2da" stroke-width="12" stroke-linecap="round"/><path d="M-60-34H110" stroke="#c9d2da" stroke-width="12" stroke-linecap="round"/><path d="M-56 0H130" stroke="#e9eef2" stroke-width="3"/><path d="M128 0q10-6 16 4" stroke="#e9eef2" stroke-width="3" fill="none"/></g>${[0,1,2].map(i=>`<path d="M${40+i*14} ${150-i*6}q10 -12 0-24" stroke="#3fcf9e" stroke-width="3" fill="none" opacity="${1-i*.25}"/>`).join('')}`,
+()=>`<rect width="320" height="200" fill="#eaf4f7"/><path d="M20 160Q60 40 260 40Q300 44 296 60Q120 70 70 176Z" fill="#efe4cf" stroke="#cdbd9c" stroke-width="3"/><path d="M60 150Q100 70 250 54" stroke="#d8c8a6" stroke-width="2" fill="none"/><g transform="translate(200 120)"><ellipse cx="0" cy="46" rx="40" ry="8" fill="#0002"/><path d="M-26 44V10Q-26-14 0-16Q26-14 26 10V44Z" fill="#f3ead8" stroke="#cdbd9c" stroke-width="2"/><circle cy="-26" r="14" fill="#f3ead8" stroke="#cdbd9c" stroke-width="2"/><path d="M-26 10h52M-20 26h40" stroke="#b9a684" stroke-width="2"/><circle cx="-5" cy="-28" r="2" fill="#6b5a45"/><circle cx="5" cy="-28" r="2" fill="#6b5a45"/></g>`,
+()=>`<rect width="320" height="200" fill="#0b2340"/><ellipse cx="160" cy="186" rx="70" ry="8" fill="#0006"/><path d="M90 30H230L216 110Q160 128 104 110Z" fill="#b5875a"/><ellipse cx="160" cy="30" rx="70" ry="12" fill="#cc9e6c"/><ellipse cx="160" cy="32" rx="60" ry="9" fill="#5b3a1f"/><path d="M96 56h128M100 84h120" stroke="#5b3a1f" stroke-width="3"/>${[0,1,2,3,4,5].map(i=>`<path d="M${108+i*18} 60q9 18 18 0" stroke="#5b3a1f" stroke-width="2" fill="none"/><circle cx="${117+i*18}" cy="96" r="3" fill="#5b3a1f"/>`).join('')}<path d="M116 114l-16 66M160 122v60M204 114l16 66" stroke="#b5875a" stroke-width="10" stroke-linecap="round"/>`,
+()=>`<rect width="320" height="200" fill="#0b2340"/><path d="M90 30Q160 70 230 30" stroke="#c9d2da" stroke-width="4" fill="none"/><path d="M110 60h100l-6 30H116Z" fill="#d7dde2"/><path d="M114 66h92" stroke="#9aa6b0" stroke-width="2"/>${[0,1,2,3,4].map(i=>`<path d="M${124+i*18} 90v50" stroke="#c9d2da" stroke-width="2"/><path d="M${118+i*18} 140h12l-6 14z" fill="#d7dde2"/><circle cx="${124+i*18}" cy="${110+(i%2)*10}" r="3" fill="#d7dde2"/>`).join('')}<circle cx="160" cy="75" r="7" fill="#3fcf9e"/>`
+],
+place:[
+()=>land('#9fc4e2','#eaf2f4')+water(160,'#3a6f99','#cfe4f0')+[[30,60,30],[60,40,34],[92,70,26],[118,30,36],[154,56,28],[182,44,32],[214,72,26],[240,50,30],[270,80,28]].map(([x,y,w],i)=>`<path d="M${x} 162V${y+10}L${x+w*.3} ${y}L${x+w*.6} ${y+8}L${x+w} ${y+2}V162Z" fill="${i%2?'#9a8470':'#b39c86'}"/><path d="M${x+w*.5} ${y+20}V160" stroke="#7a6654" stroke-width="2"/>`).join('')+`<path d="M0 158h320" stroke="#3f6b3a" stroke-width="6"/>`,
+()=>land('#c8d9e8','#f2f6f8')+`<path d="M0 150Q160 136 320 150V200H0Z" fill="#fbfdff"/>${[60,140].map(x=>`<rect x="${x}" y="112" width="60" height="40" fill="#7a5a3c"/><path d="M${x-6} 114L${x+30} 92L${x+66} 114Z" fill="#fbfdff"/><path d="M${x+44} 96v-20" stroke="#5b3f28" stroke-width="6"/><path d="M${x+44} 74c-8-14 8-22 0-40" stroke="#ffffffcc" stroke-width="8" fill="none" stroke-linecap="round"/>`).join('')}<rect x="240" y="30" width="30" height="130" rx="15" fill="#fff" stroke="#9aa6b0" stroke-width="3"/><circle cx="255" cy="150" r="16" fill="#2b6fb3"/><rect x="250" y="120" width="10" height="34" fill="#2b6fb3"/>${[50,70,90,110].map(y=>`<path d="M270 ${y}h8" stroke="#9aa6b0" stroke-width="2"/>`).join('')}<text x="226" y="186" font-size="18" font-weight="700" fill="#0b2340" font-family="Golos Text,sans-serif">−67,7°</text>`,
+()=>`<rect width="320" height="200" fill="#0e3a5c"/><path d="M0 0H320V60Q240 30 160 50Q80 30 0 60Z" fill="#cfeaf6"/>${Array.from({length:14},(_,i)=>`<path d="M${12+i*22} ${40+(i%3)*8}l6 ${20+(i%4)*10}l6-${20+(i%4)*10}z" fill="#e8f6fb"/>`).join('')}<path d="M0 170H320V200H0Z" fill="#a9d6ec"/><g fill="#d6f0fb" stroke="#9fd0e8" stroke-width="2"><path d="M70 170V120Q70 96 90 96Q110 96 110 120V170Z"/><circle cx="90" cy="86" r="14"/><path d="M190 170L200 110 220 96 240 110 250 170Z"/><path d="M200 112l-14-20 16 8M240 112l14-20-16 8"/></g>`,
+()=>`<rect width="320" height="200" fill="#f3ece0"/><rect x="20" y="20" width="280" height="160" fill="#7a5a3c"/><rect x="30" y="30" width="260" height="140" fill="#efe4cf"/>${[0,1,2,3,4,5].map(i=>{const x=60+(i%3)*90,y=70+Math.floor(i/3)*64;return`<g transform="translate(${x+4} ${y}) rotate(-30) scale(.72)"><path d="M-22-14A14 14 0 1 0 -22 14H30" fill="none" stroke="#7d8b96" stroke-width="5"/><path d="M-22-14H30" stroke="#7d8b96" stroke-width="5"/><path d="M-20 0H40" stroke="#4a5560" stroke-width="2"/></g><path d="M${x-30} ${y+26}h60" stroke="#c9b58c" stroke-width="3"/>`}).join('')}`
+]}
+};
+
+/* запросы для поиска фото на Викискладе */
+const Q={
+sever:{food:["Шаньги","Рыбник","Калитки","Козули","Морошка"],craft:["Мезенская роспись","Холмогорская резьба по кости","Каргопольская игрушка","Вологодское кружево"],place:["Kizhi Pogost","Solovetsky Monastery","Malye Korely","Veliky Ustyug"]},
+tatarstan:{food:["Echpochmak","Chak-chak","Gubadiya","Kystybyi","Токмач суп"],craft:["Ичиги","Калфак","Tatar jewelry","Татарские наличники"],place:["Kazan Kremlin","Bolgar","Sviyazhsk","Yelabuga"]},
+bashkortostan:{food:["Beshbarmak","Kumis","Бурзянский мёд","Chak-chak","Qurut"],craft:["Бортничество","Башкирская вышивка","Kurai","Узляу"],place:["Kapova Cave","Salavat Yulaev Monument Ufa","Toratau","Bashkiriya National Park"]},
+dagestan:{food:["Dagestan khinkal","Chudu","Kurze","Urbech","Дагестанская халва"],craft:["Kubachi silver","Унцукульская насечка","Балхарская керамика","Tabasaran carpet"],place:["Naryn-Kala Derbent","Sulak Canyon","Gamsutl","Sarykum"]},
+buryatia:{food:["Buuz","Бухлёр","Саламат","Omul","Сутэй цай"],craft:["Бурятские украшения","Thangka","Войлок бурятский","Тарбагатай семейские"],place:["Lake Baikal","Ivolginsky Datsan","Tarbagatay Buryatia","Barguzin Valley"]},
+yakutia:{food:["Stroganina","Индигирка салат","Кёрчэх","Choron","Жеребятина"],craft:["Khomus","Mammoth ivory carving Yakutia","Choron","Якутские украшения"],place:["Lena Pillars","Oymyakon","Kingdom of Permafrost","Музей хомуса"]}
+};
+const link=q=>'https://commons.wikimedia.org/w/index.php?search='+encodeURIComponent(q)+'&title=Special:MediaSearch&type=image';
+return{get:(r,k,i)=>`<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${A[r][k][i]()}</svg>`,photo:(r,k,i)=>link(Q[r][k][i])};
+})();
+
+</script>
+<script>
+{
+/* ---------- ДАННЫЕ ---------- */
+const R=[
+{id:"sever",name:"Русский Север",short:"Русский Север",ll:[40.5,64.5],lab:"r",pat:"rhomb",
+col:{a:"#233c52",b:"#f1ece2",c:"#c8372d"},
+teaser:"Деревянные храмы, былины, поморы и северное оканье.",
+sub:"Архангельская, Вологодская, Мурманская области, Карелия",
+center:"Архангельск, Вологда, Петрозаводск",peoples:"русские (поморы), карелы, вепсы, коми, саамы",langs:"русский с северными говорами, карельский, вепсский, саамский",
+lead:"Край, где почти не было крепостного права и куда не дошло монгольское нашествие. Поэтому здесь дольше всего жила старая крестьянская культура: былины, деревянные храмы, оканье. Поморы – русские жители побережья Белого моря – веками уходили в море на промысел и доплывали до Шпицбергена.",
+hs:[[55,30,"Многоглавая церковь","Деревянные храмы Севера рубили из бревна, а купола покрывали осиновым лемехом – дощечками, которые серебрятся на солнце."],[31,38,"Шатровый храм","Высокий шатёр – «русская готика» Севера: такие церкви видны издалека с реки и моря."],[83,58,"Изба-комплекс","Северная изба объединяет под одной крышей жилое помещение, двор для скота и поветь – сеновал над ним."],[12,85,"Белое море","Кормилец поморов: треска, сельдь, морской зверь."]],
+hol:[{n:"Святки",m:1.4,when:"7–19 января",d:"Время от Рождества до Крещения: ряженье, колядки, гадания. На Севере пекут козули – фигурные пряники в виде оленей, коровушек и птиц, их дарят на счастье."},
+{n:"Масленица",m:2.8,when:"февраль–март, за неделю до Великого поста",d:"Проводы зимы: блины, катание с гор и на лошадях, сжигание чучела. Последний день – Прощёное воскресенье."},
+{n:"Никола Вешний",m:5.7,when:"22 мая",d:"Весенний праздник святого Николая – покровителя поморов и всех, кто уходит в море. В его честь ставили часовни и поклонные кресты на берегу."},
+{n:"Покров",m:10.45,when:"14 октября",d:"С Покрова начинались зимние посиделки с прялками и песнями и свадебная пора."}],
+fl:[],
+food:[["pie","Шаньги","открытые ватрушки из дрожжевого теста с картофелем, творогом или кашей – главное угощение к чаю"],["fish","Рыбник","пирог, в который запекают целую рыбу – треску, палтус или налима"],["pie","Калитки","карельские пирожки из пресного ржаного теста с пшённой кашей или картофелем"],["sweet","Козули","расписные пряники-фигурки, которые пекут к Святкам"],["jar","Морошка","«царская ягода» северных болот, её мочат и варят варенье"]],
+craft:[["Мезенская роспись","Красно-чёрные кони, олени и птицы на прялках, сундуках и ковшах. Узор пишут тонкими линиями, почти как древние письмена.","Архангельская область, р. Мезень"],["Холмогорская резьба по кости","Ажурные шкатулки, гребни и пластины из моржового клыка и кости: мастера словно вышивают по твёрдому материалу.","Холмогоры"],["Каргопольская игрушка","Глиняные фигурки: бабы с птицами, мужики с гармонью и Полкан – получеловек-полуконь, герой северных сказок.","Каргополь"],["Вологодское кружево","Плетение на коклюшках: снежинки, звёзды и травы на тонкой сетке.","Вологда"]],
+place:[["Кижи","Музей-заповедник на Онежском озере. 22-главая Преображенская церковь построена в 1714 году, ансамбль погоста – объект ЮНЕСКО.","ЮНЕСКО"],["Соловецкий монастырь","Монастырь-крепость на островах Белого моря, основан в XV веке. Объект ЮНЕСКО.","ЮНЕСКО"],["Малые Корелы","Музей деревянного зодчества под Архангельском: мельницы, избы и церкви, свезённые из северных деревень.","музей"],["Великий Устюг","Старинный город на Сухоне с белыми церквями, сегодня известен как «родина Деда Мороза».","город"]],
+words:[["баско","красиво, нарядно"],["голомя","открытое море вдали от берега"],["шаньга","круглая открытая ватрушка"],["поветь","сеновал над скотным двором в северной избе"],["обряжаться","управляться по хозяйству, ухаживать за скотиной"],["оканье","«хорошо» здесь произносят с ясным [о] во всех слогах"]],
+nums:[["22","главы у Преображенской церкви в Кижах"],["1714","год её постройки"],["XV","век основания Соловецкого монастыря"]],
+fact:["Большинство русских былин записано не в Киеве и не в Новгороде, а на Севере: в XIX веке П. Н. Рыбников и А. Ф. Гильфердинг слушали сказителей в Олонецкой губернии (сегодня это Карелия).","Михаил Ломоносов родился в поморской семье под Холмогорами и пришёл учиться в Москву вместе с рыбным обозом."]},
+
+{id:"tatarstan",name:"Татарстан",short:"Татарстан",ll:[49.1,55.8],lab:"l",pat:"tulip",
+col:{a:"#0f5c45",b:"#f6efe0",c:"#d9a520"},
+teaser:"Кремль, где мечеть стоит рядом с собором, Сабантуй и чак-чак.",
+sub:"Республика Татарстан, Среднее Поволжье",
+center:"Казань",peoples:"татары, русские, чуваши, удмурты, марийцы",langs:"татарский и русский – государственные",
+lead:"Здесь веками соседствуют тюркская и славянская, мусульманская и православная традиции. Лучше всего это видно в Казанском кремле: мечеть Кул-Шариф стоит в нескольких шагах от Благовещенского собора.",
+hs:[[30,26,"Башня Сююмбике","«Падающая» башня Казанского кремля: её шпиль заметно отклонился от вертикали. Названа в честь последней казанской царицы."],[62,30,"Мечеть Кул-Шариф","Открыта в 2005 году, к тысячелетию Казани, на месте мечети времён Казанского ханства."],[86,40,"Благовещенский собор","Старейший сохранившийся храм кремля, XVI век."],[50,90,"Волга","Великая река, на которой стоит Казань."]],
+hol:[{n:"Навруз",m:3.7,when:"около 21 марта",d:"Весенний Новый год: день равноденствия, дети ходят по домам с песнями-поздравлениями и получают угощение."},
+{n:"Сабантуй",m:6.35,when:"июнь, после весеннего сева",d:"Праздник плуга. Борьба на поясах куреш, бег с яйцом в ложке, бой мешками на бревне, лазанье на гладкий столб за призом. Победитель куреша – батыр – по традиции получает живого барана."},
+{n:"Нардуган",m:12.7,when:"конец декабря",d:"Зимний праздник солнцеворота с ряженьем, играми и песнями."}],
+fl:[["Ураза-байрам","Праздник разговения после месяца поста Рамадан. Дату определяют по лунному календарю, поэтому каждый год он сдвигается примерно на 11 дней. В Татарстане – выходной день."],["Курбан-байрам","Праздник жертвоприношения через 70 дней после Ураза-байрама. Мясо делят с родными и нуждающимися. В Татарстане – выходной день."]],
+food:[["tri","Эчпочмак","треугольный пирожок с рубленым мясом, луком и картофелем; название так и переводится – «три угла»"],["sweet","Чак-чак","обжаренные кусочки теста, залитые медовым сиропом, – главное угощение на свадьбах"],["pie","Губадия","высокий слоёный пирог с рисом, яйцом, изюмом и сладким топлёным творогом корт"],["flat","Кыстыбый","тонкая лепёшка, сложенная пополам, с картофельным пюре или пшённой кашей"],["bowl","Токмач","куриный суп с домашней лапшой"]],
+craft:[["Кожаная мозаика","Сапожки-ичиги и туфли из разноцветных кусочков кожи, сшитых в узор из тюльпанов и листьев.","Казань, Арск"],["Золотое шитьё","Тюбетейки, калфаки и бархатные покрывала, расшитые золотой нитью.","Казань"],["Ювелирное дело","Филигрань – узоры из тонкой скрученной проволоки – и украшения со вставками из камней.","Казань"],["Резные наличники","Яркие окна и ворота татарских деревень, расписанные в зелёный, синий и жёлтый цвета.","сёла республики"]],
+place:[["Казанский кремль","Белокаменная крепость с мечетью, собором и башней Сююмбике. Объект ЮНЕСКО.","ЮНЕСКО"],["Болгар","Руины столицы Волжской Булгарии, где в 922 году приняли ислам. Объект ЮНЕСКО.","ЮНЕСКО"],["Свияжск","Остров-град на Волге. Его Успенский собор с фресками XVI века – объект ЮНЕСКО.","ЮНЕСКО"],["Елабуга","Купеческий город на Каме: дом-музей Ивана Шишкина и последние дни Марины Цветаевой.","город"]],
+words:[["Исәнмесез!","Здравствуйте!"],["Рәхмәт","спасибо"],["Сау булыгыз!","До свидания!"],["Әни","мама"],["Бәлеш","большой закрытый пирог с мясом и картофелем"],["Туй","праздник, свадьба"]],
+nums:[["922","год принятия ислама Волжской Булгарией"],["1552","Казань входит в Русское государство"],["3","объекта ЮНЕСКО: кремль, Болгар, Свияжск"]],
+fact:["Слово «Сабантуй» сложено из двух татарских слов: сабан – «плуг» и туй – «праздник, свадьба».","Народный поэт Габдулла Тукай написал поэму «Шурале» о лесном духе, который щекочет путников. Композитор Фарид Яруллин создал по ней знаменитый балет."]},
+
+{id:"bashkortostan",name:"Башкортостан",short:"Башкирия",ll:[56,54.7],lab:"r",pat:"horns",
+col:{a:"#1d5a8c",b:"#eef4ea",c:"#e2a92b"},
+teaser:"Уральские горы, мёд диких пчёл, курай и эпос «Урал-батыр».",
+sub:"Республика Башкортостан, Южный Урал",
+center:"Уфа",peoples:"башкиры, татары, русские, чуваши, марийцы",langs:"башкирский и русский – государственные",
+lead:"Край Южного Урала, где горы переходят в степь. Башкиры долго жили кочевым скотоводством, и многое в их культуре – кумыс, юрта, конные состязания, эпос – идёт из этой жизни.",
+hs:[[19,50,"Борть","Дупло, выдолбленное в живом дереве для диких пчёл. Бортник забирается к нему по верёвке-кирэме."],[42,56,"Шульган-Таш","Каповая пещера: на её стенах сохранились рисунки мамонтов и лошадей эпохи палеолита."],[66,62,"Юрта","Переносное жилище кочевников: деревянный каркас, покрытый войлоком."],[50,86,"Агидель","Река Белая – главная река республики."]],
+hol:[{n:"Навруз",m:3.7,when:"около 21 марта",d:"Весенний Новый год в день равноденствия: угощения, игры, пожелания добра."},
+{n:"Каргатуй",m:4.6,when:"апрель–май, когда прилетают грачи",d:"«Вороний праздник»: женщины и девушки варят на поляне кашу, водят хороводы и оставляют часть угощения птицам, чтобы год был тёплым и урожайным."},
+{n:"Сабантуй",m:6.3,when:"июнь",d:"Общий с татарами праздник окончания весенних работ: борьба кэрэш, скачки, бег в мешках, лазанье на столб."},
+{n:"Йыйын",m:7.3,when:"середина лета",d:"Собрание родов: решали общие дела, а потом устраивали скачки, борьбу и песенные состязания."}],
+fl:[["Ураза-байрам","Праздник окончания поста. Дата по лунному календарю, в Башкортостане – выходной день."],["Курбан-байрам","Праздник жертвоприношения, дата по лунному календарю; в республике – выходной."]],
+food:[["meat","Бешбармак","отварное мясо с широкой лапшой и бульоном; название значит «пять пальцев» – раньше его ели руками"],["drink","Кумыс","кисломолочный напиток из кобыльего молока, освежает и бодрит"],["jar","Бурзянский мёд","мёд диких пчёл из бортей, тёмный и терпкий"],["sweet","Чак-чак","кусочки теста в мёде, как у соседей-татар"],["flat","Корот","сушёный кисломолочный сыр, его берут в дорогу и добавляют в суп"]],
+craft:[["Бортничество","Сбор мёда диких пчёл из дупел-бортей в живых деревьях. Каждый бортник ставит на дереве свой знак – тамгу.","Бурзянский район"],["Вышивка и аппликация","Яркие узоры на нагрудниках, полотенцах и коврах: рога барана, цветы, ромбы.","вся республика"],["Курай","Длинная флейта из стебля одноимённого зонтичного растения. Её звук – символ Башкортостана.","вся республика"],["Узляу","Горловое пение: певец одновременно тянет низкий звук и выводит над ним свистящую мелодию.","вся республика"]],
+place:[["Шульган-Таш","Заповедник и Каповая пещера с рисунками эпохи палеолита.","пещера"],["Памятник Салавату Юлаеву","Конная статуя героя-поэта над рекой Белой в Уфе, символ республики.","Уфа"],["Торатау","Гора-шихан – остаток древнего кораллового рифа, который был дном моря.","природа"],["Национальный парк «Башкирия»","Леса, карстовые пещеры, водопады и сплавы по рекам.","природа"]],
+words:[["Һаумыһығыҙ!","Здравствуйте!"],["Рәхмәт","спасибо"],["Ағиҙел","башкирское название реки Белой"],["Ҡурай","народный духовой инструмент"],["Бал","мёд"],["Батыр","богатырь, герой"]],
+nums:[["1557","начало вхождения башкир в Русское государство"],["2","государственных языка: башкирский и русский"],["1430 км","длина реки Белой – Агидели"]],
+fact:["Эпос «Урал-батыр» рассказывает о богатыре, который победил злых духов и погиб ради людей. По легенде, на месте его могилы выросли Уральские горы.","Бурзянская бортевая пчела – особая порода диких пчёл, которая выдерживает долгую уральскую зиму."]},
+
+{id:"dagestan",name:"Дагестан",short:"Дагестан",ll:[47.5,43],lab:"l",pat:"carpet",
+col:{a:"#5b1f1a",b:"#f4ece4",c:"#e0b452"},
+teaser:"«Гора языков»: аулы, серебро Кубачей, ковры и хинкал.",
+sub:"Республика Дагестан, Северный Кавказ",
+center:"Махачкала, Дербент",peoples:"аварцы, даргинцы, кумыки, лезгины, лакцы, табасаранцы, русские и ещё более двух десятков народов",langs:"русский и языки народов Дагестана; около 14 из них имеют письменность",
+lead:"Один из самых многоязычных уголков планеты: в горных аулах, отделённых друг от друга хребтами, сложились десятки языков. Арабские географы называли Кавказ «горой языков».",
+hs:[[24,26,"Горы Кавказа","Хребты разделяли ущелья, поэтому в соседних аулах могли говорить на разных языках."],[64,50,"Горный аул","Дома лепятся друг к другу по склону: крыша нижнего дома служит двором для верхнего."],[83,30,"Минарет","Ислам пришёл в Дагестан раньше, чем в любой другой регион России, – через Дербент."]],
+hol:[{n:"Первая борозда",m:3.4,when:"ранняя весна",d:"Праздник земледельцев: первую борозду проводит самый уважаемый человек аула, а потом все веселятся, состязаются и угощают друг друга."},
+{n:"Яран Сувар",m:3.7,when:"20–21 марта",d:"Лезгинский и табасаранский праздник весны: прыгают через костры, красят яйца, пекут сладости."},
+{n:"Свадебный сезон",m:9.6,when:"осень, после сбора урожая",d:"Свадьба гуляет всем аулом, иногда несколько дней. Главный танец – лезгинка."}],
+fl:[["Ураза-байрам","Праздник окончания поста, дата по лунному календарю; в республике – выходной."],["Курбан-байрам","Праздник жертвоприношения: мясо раздают родным, соседям и нуждающимся."]],
+food:[["dump","Хинкал","куски отварного теста с мясом, бульоном и чесночным соусом; не путать с грузинскими хинкали"],["flat","Чуду","тонкий пирог с мясом, зеленью, творогом или тыквой"],["dump","Курзе","пельмени с защипом в виде косички"],["jar","Урбеч","густая паста из перемолотых семян льна, абрикосовых косточек или орехов"],["sweet","Халва","домашняя сладость из муки, масла и мёда"]],
+craft:[["Кубачи","Чеканка, гравировка и чернь по серебру. Кубачинское оружие и посуду знали далеко за пределами Кавказа.","аул Кубачи"],["Унцукуль","Трости, шкатулки и посуда из кизила с тонкой насечкой из металла.","Унцукуль"],["Балхар","Расписная керамика: кувшины лепят женщины, без гончарного круга.","Балхар"],["Табасаранские ковры","Плотные ворсовые ковры с геометрическим узором, их ткут вручную по многу месяцев.","Табасаран"]],
+place:[["Дербент","Один из древнейших городов России. Цитадель Нарын-кала и старый город – объект ЮНЕСКО.","ЮНЕСКО"],["Сулакский каньон","Один из глубочайших каньонов мира с бирюзовой рекой на дне.","природа"],["Гамсутль","Старинный аул-«призрак» на вершине горы, почти покинутый жителями.","аул"],["Бархан Сарыкум","Огромная песчаная дюна среди зелёных гор.","природа"]],
+words:[["кунак","друг-гость, которого принимают как родного"],["Ассаламу алейкум","приветствие «мир вам»"],["аул","горное селение"],["Дагестан","«страна гор»: тюркское даг – «гора» и персидское -стан – «страна»"],["лезгинка","танец, названный по имени лезгин"],["хинкал","дагестанское блюдо из теста и мяса"]],
+nums:[["30+","коренных народов"],["≈14","письменных языков"],["2000+","лет Дербенту"]],
+fact:["Стихотворение «Журавли» Расул Гамзатов написал по-аварски. Русский перевод сделал Наум Гребнев, а песню Яна Френкеля на эти стихи впервые исполнил Марк Бернес.","В Дагестане говорят, что гость – посланник Бога: отказать путнику в ночлеге считалось позором для всего рода."]},
+
+{id:"buryatia",name:"Бурятия",short:"Бурятия",ll:[107.6,51.8],lab:"b",pat:"meander",
+col:{a:"#123f66",b:"#fdf3e3",c:"#e88a1a"},
+teaser:"Байкал, дацаны, Белый месяц и буузы.",
+sub:"Республика Бурятия, восточный берег Байкала",
+center:"Улан-Удэ",peoples:"буряты, русские (в том числе старообрядцы-семейские), эвенки",langs:"бурятский и русский – государственные",
+lead:"Республика у Байкала, где встретились кочевая монгольская культура, тибетский буддизм, древний шаманизм и русские старообрядцы.",
+hs:[[58,40,"Дацан","Буддийский монастырь с загнутыми кверху крышами. Вокруг него ходят по часовой стрелке и вращают молитвенные барабаны."],[82,48,"Субурган","Ступа – сооружение, символизирующее тело и ум Будды."],[22,86,"Байкал","Самое глубокое озеро на Земле. Буряты почитают его как священное море."]],
+hol:[{n:"Сагаалган",m:2.2,when:"новолуние, обычно февраль",d:"«Белый месяц» – Новый год по лунному календарю. На стол ставят «белую пищу»: молоко, творог, сливки. Младшие приветствуют старших, протягивая руки ладонями вверх."},
+{n:"Майдари-хурал",m:6.6,when:"лето",d:"Буддийский праздник: статую грядущего Будды Майдари на колеснице провозят вокруг дацана."},
+{n:"Сурхарбан",m:7,when:"июнь–июль",d:"Праздник «трёх игр мужей»: борьба, стрельба из лука и конные скачки. Сегодня – большой спортивный фестиваль."}],
+fl:[],
+food:[["dump","Буузы","крупные паровые «позы» с рубленым мясом и отверстием сверху, откуда сначала выпивают бульон"],["bowl","Бухлёр","наваристый бульон с большими кусками баранины или говядины"],["jar","Саламат","густая сметана, заваренная с мукой"],["fish","Омуль","байкальская рыба: солёная, копчёная, строганина"],["drink","Чай с молоком","с солью и маслом – его подают каждому гостю"]],
+craft:[["Ювелирное дело","Серебряные украшения, пояса и сбруя с чеканкой и камнями.","вся республика"],["Танка","Буддийская живопись на ткани: изображения божеств и мандал по строгим канонам.","дацаны"],["Войлок","Кошмы, ковры и одежда из валяной шерсти – наследие кочевой жизни.","вся республика"],["Семейская роспись","У старообрядцев – ярко расписанные дома, ставни и ворота, цветы на синем и зелёном фоне.","Тарбагатай"]],
+place:[["Байкал","Самое глубокое и одно из древнейших озёр мира. Объект ЮНЕСКО.","ЮНЕСКО"],["Иволгинский дацан","Крупнейший буддийский монастырь России, основан в 1945 году. Здесь хранится тело Хамбо-ламы Итигэлова, которое почитают нетленным.","святыня"],["Тарбагатай","Семейское село с расписными домами и музеем старообрядцев.","село"],["Баргузинская долина","Степь, горы и места бурятских легенд.","природа"]],
+words:[["Сайн байна!","Здравствуйте!"],["Баярлаа","спасибо"],["дацан","буддийский монастырь"],["бууза","бурятское название поз"],["ёхор","круговой танец"],["Сагаалган","«Белый месяц», лунный Новый год"]],
+nums:[["1642 м","наибольшая глубина Байкала"],["≈20%","мировых запасов пресной поверхностной воды"],["1945","основан Иволгинский дацан"]],
+fact:["Культура и устная традиция семейских – старообрядцев, переселённых в Забайкалье в XVIII веке, – признана ЮНЕСКО шедевром нематериального наследия человечества (2001).","Героический эпос «Гэсэр» знают буряты, монголы и тибетцы – это одно из самых больших эпических сказаний Азии."]},
+
+{id:"yakutia",name:"Якутия",short:"Якутия",ll:[129.7,62],lab:"r",pat:"lyre",
+col:{a:"#0b2340",b:"#eaf4f7",c:"#3fcf9e"},
+teaser:"Вечная мерзлота, Ысыах, хомус и эпос олонхо.",
+sub:"Республика Саха (Якутия), Северо-Восток Сибири",
+center:"Якутск",peoples:"якуты (саха), эвены, эвенки, долганы, юкагиры, чукчи, русские",langs:"якутский и русский – государственные; языки коренных малочисленных народов – официальные в местах их проживания",
+lead:"Самый большой регион России – больше трёх миллионов квадратных километров, почти вся земля скована вечной мерзлотой. Культура саха сложилась вокруг коня, коровы и короткого, но яркого северного лета.",
+hs:[[60,20,"Северное сияние","Зимой небо над Якутией часто светится зелёными лентами."],[34,48,"Ленские столбы","Каменные утёсы высотой с многоэтажный дом вдоль реки Лены. Объект ЮНЕСКО."],[83,52,"Сэргэ","Резной столб-коновязь. Его ставят на Ысыах и на свадьбах: он связывает земной мир с небесным."]],
+hol:[{n:"День Республики",m:4.9,when:"27 апреля",d:"Государственный праздник Якутии: концерты, выставки, награждения."},
+{n:"Ысыах",m:6.7,when:"дни летнего солнцестояния, конец июня",d:"Праздник лета и обновления, Новый год саха. На рассвете встречают солнце, произносят благословение алгыс, пьют кумыс из деревянного кубка чорона и всю ночь танцуют осуохай."}],
+fl:[],
+food:[["fish","Строганина","тонкие стружки мороженой рыбы – чира или муксуна, их едят с солью и перцем"],["fish","Индигирка","салат из кубиков мороженой рыбы с луком и маслом"],["jar","Кёрчэх","взбитые сливки с ягодами брусники или голубики"],["drink","Кумыс","священный напиток Ысыаха из кобыльего молока"],["meat","Жеребятина","мясо якутской лошади, которая круглый год пасётся под открытым небом"]],
+craft:[["Хомус","Якутский варган: тонкий металлический язычок, который звучит у губ. Им подражают голосам птиц, ветру и бегу коня.","вся республика"],["Резьба по бивню мамонта","Фигурки, шахматы и целые композиции из древней кости, найденной в вечной мерзлоте.","Якутск"],["Чороны","Резные деревянные кубки на ножках для кумыса с поясками орнамента.","вся республика"],["Серебро","Женские нагрудные украшения, серьги и браслеты с подвесками, которые звенят при движении.","вся республика"]],
+place:[["Ленские столбы","Каменные утёсы вдоль Лены. Объект ЮНЕСКО.","ЮНЕСКО"],["Оймякон","«Полюс холода»: в 1933 году здесь было −67,7 °C.","рекорд"],["Царство вечной мерзлоты","Музей в пещере внутри мёрзлой горы под Якутском: ледяные скульптуры круглый год.","музей"],["Музей хомуса","Коллекция варганов разных народов мира в Якутске.","музей"]],
+words:[["Дорообо!","Здравствуйте!"],["Махтал","спасибо"],["олонхо","героический эпос саха"],["алгыс","благословение"],["Саха","самоназвание якутов"],["осуохай","круговой танец"]],
+nums:[["3,08 млн км²","площадь – больше любого другого региона"],["−67,7 °C","рекорд холода в Оймяконе"],["2005","олонхо признано шедевром ЮНЕСКО"]],
+fact:["Сказитель-олонхосут мог исполнять одно сказание несколько ночей подряд: он и поёт за героев, и рассказывает, и изображает голоса.","Якутская лошадь пасётся круглый год под открытым небом и сама добывает траву из-под снега."]}
+];
+
+/* ---------- КАРТА ---------- */
+const MAIN=[[28,69.8],[33,69.4],[41,67.7],[40,66.3],[34.8,64.5],[37,63.9],[40.5,64.6],[44,66.1],[43.3,68.6],[48,67.6],[54,68.3],[59,68.9],[66.5,70.5],[68.5,73.5],[71.5,72.9],[72.5,71],[73.5,68.5],[75,72.5],[80.5,73.6],[87,74],[95,76],[104.3,77.7],[112,76.5],[113.5,73.5],[120,73],[129,72],[131,71],[140,72.5],[150,71.6],[160,70],[170,69.9],[176,69.7],[180,68.9],[186,67.4],[190.3,66.1],[187,64.5],[182,64.5],[179,62.5],[174,61.8],[170,60],[164,59.8],[163.5,56.5],[162,54.8],[160,53],[156.7,51],[156,53],[155.6,57],[160,61.5],[156,61.6],[151,59.2],[142,59.3],[137.5,54.5],[141,53],[140.5,48.5],[138,46.5],[135,43.5],[131,42.6],[130.6,42.3],[131,45],[133,48.4],[127.5,49.8],[121,53.3],[120,52.6],[116,50],[108,49.3],[98,50.5],[88,49.4],[87,49.2],[80,51],[75,54],[70,55.3],[65,54.7],[61,53.9],[61,51],[55,50.7],[51,51.7],[47,49.8],[47,48],[48,46.5],[47,44.5],[47.5,43],[48.5,41.8],[46,41.1],[43.5,42],[40,43.4],[38.5,44.5],[37.3,45.3],[38.3,47.1],[39.7,47.8],[40,49.6],[38,50.3],[35.5,52.2],[31.8,52.1],[32,53.7],[30.8,55.6],[28,56.1],[27.8,57.4],[28,59.5],[30.2,59.9],[28.5,60.6],[30,61.2],[31.5,62.9],[29.8,64.8],[30,67.7],[28.7,68.9]];
+const ISL=[[[142,46],[143.8,46.8],[143,49.5],[144.7,48.8],[143.3,51.5],[143,54.4],[142.2,54.1],[142.1,51],[141.8,48],[142,46]],[[52,70.6],[55,70.6],[57.5,71.7],[56,73.3],[60,75.3],[69,76.9],[67,77],[58,75.8],[54,73.7],[52.5,72.3]],[[19.8,54.4],[22.8,54.4],[22.8,55],[21.2,55.3],[20,54.9]]];
+const BAI=[[103.9,51.6],[105.5,51.6],[108.5,53.4],[109.6,55.7],[109.2,55.8],[107,53.8],[104.5,52.2]];
+const MSK=[37.6,55.75];
+const D=Math.PI/180,p1=52*D,p2=68*D,n=(Math.cos(p1)-Math.cos(p2))/(p2-p1),G=Math.cos(p1)/n+p1;
+const pj=([lo,la])=>{const r=G-la*D,t=n*(lo-100)*D;return[r*Math.sin(t),r*Math.cos(t)]};
+let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
+for(const p of MAIN){const[x,y]=pj(p);mnx=Math.min(mnx,x);mxx=Math.max(mxx,x);mny=Math.min(mny,y);mxy=Math.max(mxy,y)}
+function fit(W,H,pad){
+  const k=Math.min((W-2*pad)/(mxx-mnx),(H-2*pad)/(mxy-mny)),ox=(W-k*(mxx-mnx))/2,oy=(H-k*(mxy-mny))/2;
+  const P=p=>{const[x,y]=pj(p);return[ox+(x-mnx)*k,oy+(y-mny)*k]};
+  const path=a=>'M'+a.map(p=>P(p).map(v=>v.toFixed(1)).join(',')).join('L')+'Z';
+  return{P,path};
+}
+
+const svg=document.getElementById('map'),box=document.getElementById('mapbox'),tip=document.getElementById('tip');
+function drawMap(){
+  const W=box.clientWidth,H=box.clientHeight;if(!W)return;
+  const{P,path}=fit(W,H,Math.max(12,W*.03)),small=W<560;
+  let g='';
+  for(let lo=40;lo<=180;lo+=20){const a=[];for(let la=40;la<=78;la+=2)a.push(P([lo,la]));g+='M'+a.map(q=>q.join(',')).join('L')}
+  for(const la of [50,60,70]){const a=[];for(let lo=20;lo<=192;lo+=4)a.push(P([lo,la]));g+='M'+a.map(q=>q.join(',')).join('L')}
+  let s=`<path d="${g}" fill="none" stroke="#3a4c9e" stroke-width="1" stroke-dasharray="2 4"/>`;
+  s+=`<g fill="#eef0f8" fill-opacity=".1" stroke="#eef0f8" stroke-width="1.6" stroke-linejoin="round">`+[MAIN,...ISL].map(a=>`<path d="${path(a)}"/>`).join('')+`</g><path d="${path(BAI)}" fill="#6f86e8"/>`;
+  const[mx,my]=P(MSK);
+  s+=`<rect x="${mx-3}" y="${my-3}" width="6" height="6" fill="#c9cff0" transform="rotate(45 ${mx} ${my})"/>${small?'':`<text x="${mx-8}" y="${my+4}" text-anchor="end" fill="#c9cff0" font-size="12" font-family="Golos Text,sans-serif">Москва</text>`}`;
+  R.forEach((r,i)=>{
+    const[x,y]=P(r.ll);let tx=x+13,ty=y+4,an='start';
+    if(r.lab==='l'){tx=x-13;an='end'}if(r.lab==='b'){tx=x;ty=y+26;an='middle'}
+    s+=`<g class="mk" data-id="${r.id}" tabindex="0" role="button" aria-label="${r.name}"><circle cx="${x}" cy="${y}" r="24" fill="transparent"/><circle class="o" cx="${x}" cy="${y}" r="12" style="animation-delay:${i*.35}s"/><circle class="c" cx="${x}" cy="${y}" r="7"/>${small?'':`<text x="${tx}" y="${ty}" text-anchor="${an}">${r.short}</text>`}</g>`;
+  });
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+}
+svg.addEventListener('click',e=>{const g=e.target.closest('.mk');if(g)go(g.dataset.id)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.mk');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(g.dataset.id)}});
+svg.addEventListener('pointerover',e=>{const g=e.target.closest('.mk');if(!g)return;const r=R.find(x=>x.id===g.dataset.id),c=g.querySelector('.c');
+  tip.innerHTML=`<b>${r.name}</b>${r.teaser}`;tip.style.left=c.getAttribute('cx')+'px';tip.style.top=c.getAttribute('cy')+'px';tip.style.opacity=1});
+svg.addEventListener('pointerout',e=>{if(e.target.closest('.mk'))tip.style.opacity=0});
+
+/* ---------- ОРНАМЕНТЫ ---------- */
+function pattern(type,id,fg,bg){
+  const P={
+    rhomb:`<path d="M20 3L35 20L20 37L5 20Z" fill="none" stroke="${fg}" stroke-width="3"/><path d="M20 12L27 20L20 28L13 20Z" fill="${fg}"/><path d="M0 0l5 5M40 0l-5 5M0 40l5-5M40 40l-5-5" stroke="${fg}" stroke-width="3"/>`,
+    tulip:`<path d="M20 30C9 22 11 10 15 7C17 12 19 13 20 13C21 13 23 12 25 7C29 10 31 22 20 30Z" fill="${fg}"/><path d="M20 30V40M20 35C14 34 11 31 9 27M20 35C26 34 29 31 31 27" fill="none" stroke="${fg}" stroke-width="2"/>`,
+    horns:`<path d="M5 34C5 18 20 14 20 26C20 14 35 18 35 34" fill="none" stroke="${fg}" stroke-width="3"/><path d="M5 34C10 34 11 29 8 27M35 34C30 34 29 29 32 27" fill="none" stroke="${fg}" stroke-width="3"/><circle cx="20" cy="6" r="3" fill="${fg}"/>`,
+    carpet:`<path d="M20 2L26 8H32V14L38 20L32 26V32H26L20 38L14 32H8V26L2 20L8 14V8H14Z" fill="${fg}"/><path d="M20 11L29 20L20 29L11 20Z" fill="${bg}"/><path d="M20 16L24 20L20 24L16 20Z" fill="${fg}"/>`,
+    meander:`<path d="M3 37V3H37V31H11V11H29V23H19" fill="none" stroke="${fg}" stroke-width="3.2"/>`,
+    lyre:`<path d="M20 36C6 28 6 10 14 10C19 10 20 17 20 23C20 17 21 10 26 10C34 10 34 28 20 36Z" fill="none" stroke="${fg}" stroke-width="2.6"/><path d="M20 23V4M15 4H25" stroke="${fg}" stroke-width="2.6"/>`
+  };
+  return `<pattern id="${id}" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="${bg}"/>${P[type]}</pattern>`;
+}
+const patSvg=(r,id,fg,bg,sc=1)=>`<svg aria-hidden="true"><defs>${pattern(r.pat,id,fg,bg).replace('patternUnits','patternTransform="scale('+sc+')" patternUnits')}</defs><rect width="100%" height="100%" fill="url(#${id})"/></svg>`;
+
+/* ---------- ИКОНКИ БЛЮД ---------- */
+const IC={
+  pie:'<ellipse cx="32" cy="38" rx="24" ry="12"/><path d="M8 38c4-10 44-10 48 0"/><ellipse cx="32" cy="33" rx="13" ry="5" fill="currentColor" fill-opacity=".25"/><path d="M12 42l3 3M20 46l2 3M44 46l-2 3M52 42l-3 3"/>',
+  tri:'<path d="M32 10L56 50H8Z"/><path d="M32 10V50M20 30l12 8 12-8"/><circle cx="32" cy="34" r="3" fill="currentColor"/>',
+  fish:'<path d="M6 32c10-14 32-14 42 0-10 14-32 14-42 0z"/><path d="M48 32l10-9v18z"/><circle cx="16" cy="30" r="2" fill="currentColor"/><path d="M26 24c3 5 3 11 0 16M34 24c3 5 3 11 0 16"/>',
+  bowl:'<path d="M8 32h48c0 12-10 20-24 20S8 44 8 32z"/><path d="M22 52h20"/><path d="M24 24c-3-4 3-6 0-11M32 24c-3-4 3-6 0-11M40 24c-3-4 3-6 0-11"/>',
+  drink:'<path d="M18 12h28l-4 26H22z"/><path d="M22 38c0 6 4 8 10 8s10-2 10-8"/><path d="M32 46v8M24 54h16"/><path d="M20 22h24"/>',
+  sweet:'<circle cx="22" cy="42" r="7"/><circle cx="38" cy="42" r="7"/><circle cx="30" cy="30" r="7"/><circle cx="46" cy="30" r="6"/><circle cx="16" cy="29" r="6"/><circle cx="32" cy="17" r="6"/><path d="M6 52h52"/>',
+  jar:'<rect x="16" y="20" width="32" height="34" rx="8"/><path d="M20 12h24v8H20z"/><path d="M16 34h32" /><path d="M26 42c2 3 10 3 12 0"/>',
+  flat:'<circle cx="32" cy="32" r="22"/><path d="M32 10v44" /><circle cx="24" cy="26" r="2" fill="currentColor"/><circle cx="40" cy="38" r="2" fill="currentColor"/><circle cx="22" cy="40" r="2" fill="currentColor"/><circle cx="41" cy="24" r="2" fill="currentColor"/>',
+  dump:'<path d="M10 40c0-14 10-22 22-22s22 8 22 22z"/><path d="M14 30c3 2 5-2 8 0s5-2 8 0 5-2 8 0 5-2 8 0"/><circle cx="32" cy="18" r="3" fill="currentColor"/><path d="M6 46h52"/>',
+  meat:'<path d="M14 44c-8-8-2-26 14-28 14-2 24 8 22 18-2 12-24 20-36 10z"/><path d="M22 34c4-6 14-8 20-4"/><circle cx="40" cy="38" r="4"/><path d="M8 50l8-6"/>'
+};
+const icon=k=>`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+
+/* ---------- СЦЕНЫ ---------- */
+const onion=(x,y,s,f)=>`<rect x="${x-s*.45}" y="${y+s*.4}" width="${s*.9}" height="${s*1.2}" fill="#7a5233"/><path d="M${x} ${y-s*1.7}C${x+s*1.15} ${y-s*.6} ${x+s*1.1} ${y+s*.4} ${x} ${y+s*.55}C${x-s*1.1} ${y+s*.4} ${x-s*1.15} ${y-s*.6} ${x} ${y-s*1.7}Z" fill="${f}"/><path d="M${x} ${y-s*1.7}v-${s*.9}M${x-s*.35} ${y-s*2.2}h${s*.7}" stroke="#4b3a2a" stroke-width="2"/>`;
+const sky=(a,b)=>`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="1000" height="420" fill="url(#sk)"/>`;
+const SC={
+sever:()=>{let s=sky('#c9d9e6','#f4efe4')+`<circle cx="840" cy="80" r="42" fill="#f6dcae"/><circle cx="840" cy="80" r="70" fill="#f6dcae" opacity=".25"/>`;
+  s+=`<path d="M0 290H1000V420H0Z" fill="#4f6f8a"/>`;for(let i=0;i<9;i++)s+=`<path d="M${40+i*110} ${330+(i%3)*22}q14-8 28 0t28 0" fill="none" stroke="#dbe6ee" stroke-width="2" opacity=".7"/>`;
+  s+=`<path d="M160 300Q330 230 560 270T1000 262V420H160Z" fill="#3f5b48"/><path d="M260 320Q480 270 760 300T1000 300V420H260Z" fill="#344d3c"/>`;
+  s+=`<g><rect x="260" y="205" width="90" height="85" fill="#7a5233"/>`;for(let y=213;y<290;y+=9)s+=`<path d="M260 ${y}h90" stroke="#5c3d25"/>`;
+  s+=`<rect x="274" y="170" width="62" height="35" fill="#86603e"/><path d="M270 172L305 68L340 172Z" fill="#9aa6ad"/><path d="M305 68L340 172H305Z" fill="#7f8b93"/>${onion(305,56,9,'#b8c3ca')}<rect x="350" y="238" width="48" height="52" fill="#6d4a2e"/><path d="M344 240L374 214L404 240Z" fill="#9aa6ad"/><rect x="294" y="248" width="22" height="42" fill="#3b2a1d"/></g>`;
+  s+=`<g><rect x="510" y="215" width="120" height="75" fill="#7a5233"/>`;for(let y=223;y<290;y+=9)s+=`<path d="M510 ${y}h120" stroke="#5c3d25"/>`;
+  s+=`<rect x="530" y="178" width="80" height="37" fill="#86603e"/><rect x="547" y="142" width="46" height="36" fill="#8f6844"/><rect x="560" y="114" width="20" height="28" fill="#986f49"/>`;
+  [[570,96,12],[530,166,8],[610,166,8],[553,132,8],[587,132,8],[518,204,7],[622,204,7],[548,204,6],[592,204,6],[570,166,9]].forEach(o=>s+=onion(o[0],o[1],o[2],'#b8c3ca'));
+  s+=`</g><g><rect x="760" y="236" width="130" height="58" fill="#7a5233"/>`;for(let y=244;y<294;y+=9)s+=`<path d="M760 ${y}h130" stroke="#5c3d25"/>`;
+  s+=`<path d="M748 240L825 186L902 240Z" fill="#5b4632"/><path d="M825 186L902 240H870Z" fill="#46362a"/><rect x="782" y="254" width="22" height="20" fill="#f3e3b8" stroke="#c8372d" stroke-width="4"/><rect x="842" y="254" width="22" height="20" fill="#f3e3b8" stroke="#c8372d" stroke-width="4"/></g>`;
+  s+=`<path d="M420 120q8-7 16 0q8-7 16 0M470 96q6-5 12 0q6-5 12 0M680 70q6-5 12 0q6-5 12 0" fill="none" stroke="#2b3a46" stroke-width="2.4"/>`;return s},
+tatarstan:()=>{let s=sky('#f2dfb3','#fbf4e4')+`<circle cx="150" cy="90" r="46" fill="#f7c867"/>`;
+  s+=`<path d="M0 350H1000V420H0Z" fill="#3a7a8c"/><path d="M0 368h1000M0 392h1000" stroke="#9fd0db" stroke-width="2" stroke-dasharray="30 22" opacity=".6"/>`;
+  s+=`<rect x="0" y="290" width="1000" height="62" fill="#f4f1ea"/>`;for(let x=0;x<1000;x+=34)s+=`<rect x="${x+6}" y="276" width="20" height="16" fill="#f4f1ea"/>`;s+=`<path d="M0 352h1000" stroke="#d8d0c0" stroke-width="3"/>`;
+  s+=`<g><rect x="262" y="210" width="76" height="80" fill="#b5473a"/><rect x="272" y="168" width="56" height="42" fill="#c0503f"/><rect x="281" y="134" width="38" height="34" fill="#b5473a"/><rect x="289" y="108" width="22" height="26" fill="#c0503f"/><path d="M286 108L300 30L314 108Z" fill="#2f6b55"/>`;for(let x=272;x<330;x+=14)s+=`<rect x="${x}" y="225" width="7" height="16" fill="#f0e2c8"/>`;s+=`<rect x="290" y="180" width="8" height="14" fill="#f0e2c8"/><rect x="304" y="180" width="8" height="14" fill="#f0e2c8"/></g>`;
+  s+=`<g><rect x="545" y="200" width="150" height="90" fill="#fbfaf6" stroke="#d6cfbf"/>`;for(let x=558;x<690;x+=22)s+=`<path d="M${x} 270v-36a7 7 0 0 1 14 0v36" fill="#2c8aa0"/>`;
+  s+=`<path d="M572 200C572 140 668 140 668 200Z" fill="#2c8aa0"/><path d="M620 132v-22" stroke="#d9a520" stroke-width="4"/><circle cx="620" cy="106" r="6" fill="none" stroke="#d9a520" stroke-width="3"/>`;
+  [520,560,680,720].forEach((x,i)=>{const t=i%3?70:50;s+=`<rect x="${x-7}" y="${t+30}" width="14" height="${290-t-30}" fill="#fbfaf6" stroke="#d6cfbf"/><rect x="${x-11}" y="${t+70}" width="22" height="6" fill="#d6cfbf"/><rect x="${x-11}" y="${t+140}" width="22" height="6" fill="#d6cfbf"/><path d="M${x-8} ${t+30}L${x} ${t-10}L${x+8} ${t+30}Z" fill="#2c8aa0"/>`});s+=`</g>`;
+  s+=`<g><rect x="820" y="210" width="110" height="80" fill="#fbfaf6" stroke="#d6cfbf"/>`;[[875,150,14],[840,190,9],[910,190,9],[850,170,0],[900,170,0]].forEach(o=>{if(o[2])s+=`<rect x="${o[0]-o[2]*.5}" y="${o[1]+o[2]*.4}" width="${o[2]}" height="${210-o[1]-o[2]*.4}" fill="#fbfaf6" stroke="#d6cfbf"/><path d="M${o[0]} ${o[1]-o[2]*1.7}C${o[0]+o[2]*1.15} ${o[1]-o[2]*.6} ${o[0]+o[2]*1.1} ${o[1]+o[2]*.4} ${o[0]} ${o[1]+o[2]*.55}C${o[0]-o[2]*1.1} ${o[1]+o[2]*.4} ${o[0]-o[2]*1.15} ${o[1]-o[2]*.6} ${o[0]} ${o[1]-o[2]*1.7}Z" fill="#2b5fa8"/><path d="M${o[0]} ${o[1]-o[2]*1.7}v-${o[2]}" stroke="#d9a520" stroke-width="3"/>`});s+=`</g>`;
+  return s},
+bashkortostan:()=>{let s=sky('#9cc9ec','#eef6ea')+`<circle cx="820" cy="86" r="44" fill="#ffe08a"/>`;
+  s+=`<path d="M0 230L120 150L230 210L360 120L470 200L600 130L720 210L860 140L1000 210V420H0Z" fill="#6c8fb0"/><path d="M0 270L150 200L300 262L430 190L560 260L720 196L880 262L1000 230V420H0Z" fill="#4f7d55"/><path d="M0 320Q300 270 600 310T1000 300V420H0Z" fill="#6fa25a"/>`;
+  s+=`<path d="M380 280a40 40 0 0 1 80 0z" fill="#2e3b2c"/><path d="M0 400Q260 340 500 372T1000 352V420H0Z" fill="#5ea0d0"/><path d="M80 396q60-14 120-6M560 378q80-12 160-4" stroke="#d8ecf8" stroke-width="3" fill="none"/>`;
+  s+=`<g><rect x="178" y="110" width="30" height="230" fill="#6b4b33"/><path d="M193 110C140 90 140 40 193 30C246 40 246 90 193 110Z" fill="#3f6e3c"/><path d="M193 80C150 70 160 20 193 14C226 20 236 70 193 80Z" fill="#4c8148"/><rect x="186" y="196" width="14" height="30" rx="6" fill="#2a1d14"/>`;[[222,190],[234,206],[214,214],[240,182]].forEach(b=>s+=`<circle cx="${b[0]}" cy="${b[1]}" r="3.4" fill="#e2a92b" stroke="#2a1d14"/>`);s+=`</g>`;
+  s+=`<g><rect x="600" y="262" width="130" height="58" fill="#efe6d4"/><path d="M600 262C610 210 720 210 730 262Z" fill="#e4d6bd"/><rect x="600" y="276" width="130" height="10" fill="#c0392b"/><path d="M600 276h130" stroke="#e2a92b" stroke-width="2" stroke-dasharray="6 6"/><path d="M652 320v-30a13 13 0 0 1 26 0v30z" fill="#7a4a2b"/><circle cx="665" cy="216" r="5" fill="#7a4a2b"/></g>`;
+  s+=`<path d="M820 330l18-36 10 30 12-8 6 14z" fill="#3c2a1e"/><path d="M800 300q20-40 36 6" stroke="#3c2a1e" stroke-width="5" fill="none"/>`;return s},
+dagestan:()=>{let s=sky('#bcd8ee','#f5ede2');
+  s+=`<path d="M0 260L130 90L230 200L330 60L460 230L560 150L700 260V420H0Z" fill="#8b7b6c"/><path d="M110 115L130 90L152 118L140 112L130 124ZM305 92L330 60L352 92L338 86L326 98Z" fill="#fff"/>`;
+  s+=`<path d="M420 420L520 300L640 200L760 140L900 120L1000 140V420Z" fill="#a08566"/><path d="M0 340Q200 300 420 340L520 420H0Z" fill="#7d8f5a"/>`;
+  const H=[[520,300,64,44],[574,284,56,40],[626,262,60,44],[680,240,58,42],[734,214,62,44],[790,194,56,40],[600,320,62,44],[660,300,58,42],[716,278,60,44],[772,254,58,42],[830,230,60,44],[700,340,62,44],[760,318,60,44],[820,296,58,42],[880,270,62,46],[880,206,56,40],[940,248,58,44]];
+  H.forEach(([x,y,w,h],i)=>{s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${i%3?'#c9a77e':'#b89166'}"/><rect x="${x-3}" y="${y-5}" width="${w+6}" height="6" fill="#7b5d3e"/><rect x="${x+w*.25}" y="${y+h*.35}" width="9" height="12" fill="#4a3424"/><rect x="${x+w*.6}" y="${y+h*.35}" width="9" height="12" fill="#4a3424"/>`});
+  s+=`<rect x="826" y="110" width="14" height="86" fill="#d9c3a1"/><path d="M822 110l11-26 11 26z" fill="#5b1f1a"/><rect x="820" y="140" width="26" height="6" fill="#7b5d3e"/>`;
+  s+=`<path d="M430 120q30-22 60 0q-30-8-60 0zM460 118v-2" fill="#3b2d22"/><path d="M380 150q14-10 28 0q14-10 28 0" fill="none" stroke="#3b2d22" stroke-width="3"/>`;return s},
+buryatia:()=>{let s=sky('#ffd9a0','#fdf5ea')+`<circle cx="160" cy="96" r="50" fill="#fff1c7"/>`;
+  s+=`<path d="M0 250L150 150L260 220L400 120L540 210L680 150L820 230L1000 160V420H0Z" fill="#7d8fb7"/><path d="M0 290L180 230L330 280L520 220L700 286L880 236L1000 270V420H0Z" fill="#5a6f98"/>`;
+  s+=`<path d="M0 330H1000V420H0Z" fill="#1f5f92"/>`;for(let i=0;i<10;i++)s+=`<path d="M${30+i*100} ${350+(i%3)*20}h${40+(i%2)*30}" stroke="#9ed0f0" stroke-width="2.5" opacity=".7"/>`;
+  s+=`<path d="M440 330L470 300H740L770 330Z" fill="#e9dfcf"/>`;
+  s+=`<g><rect x="500" y="230" width="210" height="72" fill="#fbf7ef"/>`;for(let x=516;x<700;x+=30)s+=`<rect x="${x}" y="250" width="14" height="52" fill="#b8352b"/>`;
+  s+=`<path d="M470 236Q605 206 740 236L760 222Q605 192 450 222Z" fill="#2c6e49"/><path d="M450 222l-12-10M760 222l12-10" stroke="#2c6e49" stroke-width="6"/>`;
+  s+=`<rect x="540" y="176" width="130" height="40" fill="#fbf7ef"/><path d="M520 182Q605 156 690 182L708 170Q605 142 502 170Z" fill="#2c6e49"/><path d="M502 170l-10-9M708 170l10-9" stroke="#2c6e49" stroke-width="5"/><rect x="583" y="132" width="44" height="30" fill="#fbf7ef"/><path d="M570 140Q605 122 640 140L650 130Q605 110 560 130Z" fill="#2c6e49"/><path d="M605 112v-26" stroke="#e8a21a" stroke-width="6"/><circle cx="605" cy="82" r="8" fill="#e8a21a"/></g>`;
+  s+=`<g><rect x="790" y="270" width="70" height="30" fill="#fbf7ef"/><rect x="800" y="252" width="50" height="18" fill="#fbf7ef"/><path d="M806 252C806 214 844 214 844 252Z" fill="#fbf7ef" stroke="#e5dccb"/><path d="M825 220V170" stroke="#e8a21a" stroke-width="5"/><path d="M816 196h18M818 184h14" stroke="#e8a21a" stroke-width="4"/></g>`;
+  s+=`<path d="M200 300V240M200 244l40 6M200 254l40 6M200 264l40 6" stroke="#6b4b33" stroke-width="3"/>`;['#2b6fb3','#fff','#c0392b','#2c8a4a','#e8b51a'].forEach((c,i)=>s+=`<rect x="${205+i*7}" y="${246+i*2}" width="6" height="10" fill="${c}"/>`);return s},
+yakutia:()=>{let s=sky('#061529','#183c66');
+  for(let i=0;i<70;i++){const x=(i*137)%1000,y=(i*61)%200;s+=`<circle cx="${x}" cy="${y}" r="${i%5?1.2:2}" fill="#fff" opacity="${.4+(i%4)*.15}"/>`}
+  s+=`<defs><linearGradient id="au" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fcf9e" stop-opacity="0"/><stop offset=".5" stop-color="#3fcf9e" stop-opacity=".7"/><stop offset="1" stop-color="#9af0d4" stop-opacity="0"/></linearGradient></defs>`;
+  s+=`<path d="M100 40C300 120 500 0 700 80S950 60 1000 40V150C860 170 700 110 520 160S220 120 100 150Z" fill="url(#au)" opacity=".8"/><path d="M200 90C420 150 560 60 900 120V170C700 150 520 200 200 160Z" fill="url(#au)" opacity=".5"/>`;
+  s+=`<path d="M0 320H1000V420H0Z" fill="#20476e"/><path d="M0 336h1000M0 362h1000" stroke="#4f86b5" stroke-width="2" stroke-dasharray="40 30" opacity=".6"/>`;
+  const C=[[140,190,36],[176,160,30],[206,140,40],[246,176,28],[274,130,36],[310,152,32],[342,120,40],[382,168,30],[412,140,36],[448,182,30],[478,200,34]];
+  C.forEach(([x,y,w],i)=>s+=`<path d="M${x} 320V${y+12}L${x+w*.3} ${y}L${x+w*.6} ${y+8}L${x+w} ${y+2}V320Z" fill="${i%2?'#8a7867':'#a08b76'}"/><path d="M${x+w*.5} ${y+20}V320" stroke="#6d5d4f" stroke-width="2"/>`);
+  s+=`<path d="M100 320Q300 300 520 320Z" fill="#2e5a3a"/><path d="M0 380Q300 350 600 380T1000 372V420H0Z" fill="#eef5f8"/>`;
+  s+=`<g><rect x="820" y="210" width="20" height="150" fill="#9b7a56"/>`;for(let y=222;y<300;y+=16)s+=`<rect x="815" y="${y}" width="30" height="6" fill="#7e5f40"/>`;s+=`<path d="M812 210h36l-18-30z" fill="#7e5f40"/><circle cx="830" cy="172" r="6" fill="#e9e1d2"/></g>`;
+  s+=`<path d="M640 360v-50h70v50z" fill="#6e5a46"/><path d="M630 312L675 288L720 312Z" fill="#4f3e30"/><rect x="664" y="326" width="18" height="34" fill="#2a1f17"/>`;return s}
+};
+
+/* ---------- ОТРИСОВКА РЕГИОНА ---------- */
+const $=id=>document.getElementById(id);
+const MON=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const SEAS=['#cfe0f0','#d8e6f3','#d9ecc9','#c6e6b0','#b9e09d','#f6e08e','#f8d474','#f3c46a','#f0b27a','#e9a37b','#d8c6dc','#c9d8ee'];
+let cur=null;
+
+function locator(r){
+  const W=200,H=104,{P,path}=fit(W,H,6),[x,y]=P(r.ll);
+  return `<svg viewBox="0 0 ${W} ${H}" aria-label="Расположение на карте России"><path d="${path(MAIN)}" fill="${r.col.a}" fill-opacity=".14" stroke="${r.col.a}" stroke-width="1"/>${ISL.map(a=>`<path d="${path(a)}" fill="${r.col.a}" fill-opacity=".14" stroke="${r.col.a}" stroke-width="1"/>`).join('')}<circle cx="${x}" cy="${y}" r="11" fill="${r.col.c}" opacity=".3"/><circle cx="${x}" cy="${y}" r="5" fill="${r.col.c}" stroke="#fff" stroke-width="1.5"/></svg>`;
+}
+
+function renderRegion(r){
+  const st=document.documentElement.style;st.setProperty('--a',r.col.a);st.setProperty('--b',r.col.b);st.setProperty('--c',r.col.c);
+  const i=R.indexOf(r);
+  $('heroIn').innerHTML=`<div class="crumb">Культурная карта · ${i+1} из ${R.length}</div><h1 class="disp">${r.name}</h1><div class="sub">${r.sub}</div>
+    <div class="scene" id="scene"><svg viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Иллюстрация: ${r.name}">${SC[r.id]()}</svg>
+    ${r.hs.map((h,k)=>`<button class="hs" type="button" data-k="${k}" style="left:${h[0]}%;top:${h[1]}%" aria-label="${h[2]}"></button>`).join('')}
+    <div class="bub" id="bub"></div><div class="hint">Нажимайте на точки</div></div>
+    <div class="pass"><div><b>Главные города</b>${r.center}</div><div><b>Народы</b>${r.peoples}</div><div><b>Языки</b>${r.langs}</div><div class="loc">${locator(r)}</div></div>`;
+  $('leadIn').innerHTML=`<p class="lead">${r.lead}</p>`;
+  const sc=$('scene'),bub=$('bub');
+  sc.addEventListener('click',e=>{const b=e.target.closest('.hs');if(!b){bub.style.display='none';return}
+    const h=r.hs[b.dataset.k];bub.innerHTML=`<b>${h[2]}</b>${h[3]}`;bub.style.display='block';
+    const W=sc.clientWidth,Hh=sc.clientHeight,bw=bub.offsetWidth,bh=bub.offsetHeight;
+    let x=h[0]/100*W-bw/2,y=h[1]/100*Hh+26;x=Math.max(8,Math.min(W-bw-8,x));if(y+bh>Hh-8)y=h[1]/100*Hh-bh-26;y=Math.max(8,y);
+    bub.style.left=x+'px';bub.style.top=y+'px'});
+
+  /* праздники */
+  const pos=m=>((m-1)/12*100);
+  $('yri').innerHTML=r.hol.map((h,k)=>`<button type="button" class="hm${k%2?' lo':''}" data-k="${k}" style="left:${pos(h.m)}%" aria-pressed="false"><span>${h.n}</span><i></i></button>`).join('')+
+    `<div class="mo">${MON.map((m,k)=>`<div style="background:${SEAS[k]}">${m}</div>`).join('')}</div>`;
+  $('flt').innerHTML=r.fl.length?`<div class="flt">Дата меняется каждый год: ${r.fl.map((f,k)=>`<button type="button" data-f="${k}" aria-pressed="false">${f[0]}</button>`).join('')}</div>`:'';
+  const showH=(h,btn)=>{document.querySelectorAll('.hm,.flt button').forEach(b=>b.setAttribute('aria-pressed',b===btn));
+    $('hdet').innerHTML=`<div class="big disp">${h.when?MON[Math.floor(h.m)-1]:'☾'}</div><div><h3 class="disp">${h.n}</h3><div class="when">${h.when||'по лунному календарю'}</div><p>${h.d}</p></div>`};
+  $('yri').onclick=e=>{const b=e.target.closest('.hm');if(b)showH(r.hol[b.dataset.k],b)};
+  $('flt').onclick=e=>{const b=e.target.closest('button');if(b){const f=r.fl[b.dataset.f];showH({n:f[0],d:f[1]},b)}};
+  showH(r.hol[0],$('yri').querySelector('.hm'));
+
+  /* кухня */
+  const ph=(k,i)=>`<a class="ph" href="${ART.photo(r.id,k,i)}" target="_blank" rel="noopener">Фото ↗</a>`;
+  $('dishes').innerHTML=r.food.map(([ic,nm,d],i)=>`<article class="dish"><div class="im">${ART.get(r.id,'food',i)}</div><div class="tx"><h3 class="disp">${nm}</h3><p>${d}</p>${ph('food',i)}</div></article>`).join('');
+
+  /* ремёсла */
+  $('clist').innerHTML=r.craft.map((c,k)=>`<button type="button" role="tab" data-k="${k}" aria-selected="${k===0}"><i>${k+1}</i>${c[0]}</button>`).join('');
+  const showC=k=>{const c=r.craft[k];document.querySelectorAll('#clist button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k==k));
+    $('cdet').innerHTML=`<div class="pt im">${ART.get(r.id,'craft',k)}<span>${c[2]}</span></div><div class="ct"><h3 class="disp">${c[0]}</h3><p>${c[1]}</p>${ph('craft',+k)}</div>`};
+  $('clist').onclick=e=>{const b=e.target.closest('button');if(b)showC(b.dataset.k)};showC(0);
+
+  /* маршрут */
+  $('car').innerHTML=r.place.map((p,k)=>`<article class="stop"><div class="top2 im">${ART.get(r.id,'place',k)}<div class="n">${k+1}</div><div class="tag">${p[2]}</div></div><div class="bd"><h3 class="disp">${p[0]}</h3><p>${p[1]}</p>${ph('place',k)}</div></article>`).join('');
+  $('car').scrollLeft=0;
+
+  /* словарик */
+  const words=()=>{$('words').innerHTML=r.words.map(([w,m])=>`<button type="button" class="fl" aria-pressed="false"><div class="in"><div class="f"><b>${w}</b><small>что это значит?</small></div><div class="k"><b>${w}</b>${m}</div></div></button>`).join('')};
+  words();$('wAll').textContent='Показать все значения';
+  $('wMix').onclick=()=>{r.words.sort(()=>Math.random()-.5);words();$('wAll').textContent='Показать все значения'};
+
+  /* цифры */
+  $('nums').innerHTML=r.nums.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+  $('facts').innerHTML=r.fact.map(f=>`<p>${f}</p>`).join('');
+
+  const pr=R[(i+R.length-1)%R.length],nx=R[(i+1)%R.length];
+  $('next').innerHTML=`<button type="button" data-id="${pr.id}"><small>← Предыдущий регион</small><b>${pr.name}</b></button><button type="button" data-id="${nx.id}"><small>Следующий регион →</small><b>${nx.name}</b></button>`;
+}
+
+document.addEventListener('click',e=>{const f=e.target.closest('.fl');if(f)f.setAttribute('aria-pressed',f.getAttribute('aria-pressed')!=='true')});
+$('wAll').onclick=()=>{const all=[...document.querySelectorAll('#words .fl')],on=$('wAll').textContent.startsWith('Показать');all.forEach(b=>b.setAttribute('aria-pressed',on));$('wAll').textContent=on?'Скрыть значения':'Показать все значения'};
+const step=d=>{const c=$('car'),w=c.querySelector('.stop');if(w)c.scrollBy({left:d*(w.offsetWidth+16),behavior:'smooth'})};
+$('pv').onclick=()=>step(-1);$('nx').onclick=()=>step(1);
+$('car').addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});$('car').tabIndex=0;
+$('next').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.id)};
+
+/* ---------- НАВИГАЦИЯ ---------- */
+$('tabs').innerHTML=R.map(r=>`<button type="button" data-id="${r.id}">${r.name}</button>`).join('');
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.id)};
+$('toHome').onclick=()=>go('');
+$('rgrid').innerHTML=R.map(r=>`<button type="button" class="rc" data-id="${r.id}"><div class="sw">${patSvg(r,'rg'+r.id,r.col.c,r.col.a,1.1)}<span class="disp">${r.name}</span></div><div class="tx"><p>${r.teaser}</p><span class="go" style="color:${r.col.a}">Открыть путеводитель →</span></div></button>`).join('');
+$('rgrid').onclick=e=>{const b=e.target.closest('.rc');if(b)go(b.dataset.id)};
+
+function go(id){if(location.hash.slice(1)===id)route();else location.hash=id||'karta'}
+function route(){
+  const id=location.hash.slice(1),r=R.find(x=>x.id===id);
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',!!r&&b.dataset.id===r.id));
+  if(r){cur=r.id;$('vHome').hidden=true;$('vReg').hidden=false;renderRegion(r);
+    const t=document.querySelector(`#tabs [data-id="${r.id}"]`);if(t)t.scrollIntoView({block:'nearest',inline:'center'});}
+  else{cur=null;const st=document.documentElement.style;['--a','--b','--c'].forEach(v=>st.removeProperty(v));$('vReg').hidden=true;$('vHome').hidden=false;drawMap();}
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+const ro=new ResizeObserver(()=>{if(!cur)drawMap()});ro.observe(box);
+route();
+}
+</script>
+</body>
+</html>
